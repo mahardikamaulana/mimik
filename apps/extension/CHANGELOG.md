@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.9.0.1](https://github.com/mahardikamaulana/mimik/compare/v1.9.0...v1.9.0.1) (2026-12-27)
+
+### Features
+
+* Narrate videos with Eleven v4 or Eleven v4 Turbo, and choose the language the voice speaks
+* Write step descriptions, guide titles and summaries in Indonesian
+* Claude Sonnet 5.6 is available, and is the default for Anthropic
+
+### Changes
+
+* Eleven v4 Turbo is the default ElevenLabs model
+* Claude Sonnet 5.5, Sonnet 4.6 and Haiku 4.5 are no longer listed. A model you already chose keeps working as a custom model
+
 ## [1.9.0](https://github.com/westpoint-io/mimik/compare/v1.8.0...v1.9.0) (2026-12-22)
 
 ### Features
