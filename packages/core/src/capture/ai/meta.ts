@@ -5,6 +5,7 @@ import { MAX_TITLE_LENGTH, sanitizeGuideTitle } from '@/core/guides/title';
 import type { Step } from '@/core/guides/types';
 import { logger } from '@/core/logger';
 import { composePrompt } from './custom-prompts';
+import { generationLimits } from './generation-limits';
 import { GUIDE_META_JSON_SUFFIX } from './prompts';
 import { createModel } from './provider';
 import { unwrapQuotes } from './text';
@@ -72,6 +73,7 @@ export async function generateGuideMeta(
   const locale = (settings.aiLanguage as string) || 'en';
   const prompt = composePrompt('guide', settings.aiPrompts, locale, formatted);
   const aiModel = createModel(provider, model, apiKey, baseUrl, headers);
+  const limits = generationLimits(provider, model, 1024);
   const deadline = new AbortController();
   const timer = setTimeout(() => deadline.abort(), GUIDE_META_TIMEOUT_MS);
 
@@ -80,7 +82,7 @@ export async function generateGuideMeta(
       model: aiModel,
       schema: guideMetaSchema,
       prompt,
-      maxOutputTokens: 1024,
+      ...limits,
       abortSignal: deadline.signal,
     });
     clearTimeout(timer);
@@ -93,7 +95,7 @@ export async function generateGuideMeta(
     const { text } = await generateText({
       model: aiModel,
       prompt: prompt + GUIDE_META_JSON_SUFFIX,
-      maxOutputTokens: 1024,
+      ...limits,
       abortSignal: deadline.signal,
     });
     return parseGuideMeta(text);

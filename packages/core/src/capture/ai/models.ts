@@ -1,6 +1,7 @@
 export interface AIModelOption {
   id: string;
   label: string;
+  alwaysThinks?: boolean;
 }
 
 export type AIProtocol = 'openai' | 'anthropic';
@@ -39,12 +40,10 @@ export const AI_PROVIDERS = {
     label: 'Anthropic',
     protocol: 'anthropic',
     defaultBaseUrl: 'https://api.anthropic.com/v1',
-    defaultModel: 'claude-haiku-5-5',
+    defaultModel: 'claude-sonnet-5-6',
     models: [
       { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5' },
-      { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' },
-      { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' },
-      { id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
+      { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6', alwaysThinks: true },
       { id: CUSTOM_MODEL_VALUE, label: 'Custom' },
     ],
   },
@@ -72,7 +71,7 @@ export const AI_PROVIDERS = {
       { id: 'google/gemma-4-26b-a4b-it:free', label: 'Gemma 4 26B (free)' },
       { id: 'openai/gpt-4o-mini', label: 'GPT-4o Mini' },
       { id: 'openai/gpt-4.1-mini', label: 'GPT-4.1 Mini' },
-      { id: 'anthropic/claude-haiku-4.5', label: 'Claude Haiku 4.5' },
+      { id: 'anthropic/claude-sonnet-5.6', label: 'Claude Sonnet 5.6', alwaysThinks: true },
       { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
       { id: 'google/gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite' },
       { id: CUSTOM_MODEL_VALUE, label: 'Custom' },

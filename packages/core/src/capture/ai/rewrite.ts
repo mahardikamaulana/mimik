@@ -1,6 +1,7 @@
 import { generateText } from 'ai';
 import { localStorage } from '@/core/env';
 import { logger } from '@/core/logger';
+import { generationLimits } from './generation-limits';
 import { getLanguageSuffix, REWRITE_PROMPT } from './prompts';
 import { createModel } from './provider';
 import { readAiCredentials } from './read-ai-credentials';
@@ -36,7 +37,7 @@ export async function rewriteSelection(text: string, instruction: string): Promi
     const { text: raw } = await generateText({
       model: createModel(keys.provider, keys.model, keys.apiKey, keys.baseUrl, keys.headers),
       prompt: buildRewritePrompt(text, instruction, aiLanguage || 'en'),
-      maxOutputTokens: 2048,
+      ...generationLimits(keys.provider, keys.model, 2048),
     });
 
     const cleaned = cleanRewrite(raw);

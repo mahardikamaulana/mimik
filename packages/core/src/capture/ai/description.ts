@@ -1,6 +1,7 @@
 import { generateText } from 'ai';
 import { localStorage } from '@/core/env';
 import { composePrompt } from './custom-prompts';
+import { generationLimits } from './generation-limits';
 import { createModel } from './provider';
 import { unwrapQuotes } from './text';
 
@@ -17,7 +18,7 @@ export async function getAIDescription(
   const { text } = await generateText({
     model: createModel(provider, model, apiKey, baseUrl, headers),
     prompt: composePrompt('steps', settings.aiPrompts, locale, context),
-    maxOutputTokens: 1024,
+    ...generationLimits(provider, model, 1024),
   });
   return unwrapQuotes(text) || null;
 }
