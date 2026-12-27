@@ -11,7 +11,7 @@ const language = (code: string) => AI_LANGUAGES.find((item) => item.code === cod
 describe('LanguageLabel', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it.each(['ja', 'ko', 'zh-TW'])('marks %s as beta', (code) => {
+  it.each(['ja', 'ko', 'zh-TW', 'id'])('marks %s as beta', (code) => {
     vi.spyOn(i18n, 't').mockImplementation((key: string) => key);
     render(<LanguageLabel language={language(code)} />);
     expect(screen.getByText(language(code).label)).toBeInTheDocument();

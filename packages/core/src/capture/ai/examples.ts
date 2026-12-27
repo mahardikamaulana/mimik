@@ -249,6 +249,30 @@ const EXAMPLES: Record<AILanguageCode, PromptExamples> = {
       '設定哪些 Slack 頻道會傳送桌面通知，並設定勿擾時段。',
     ],
   },
+  id: {
+    steps: [
+      'Klik tombol Submit',
+      'Masukkan alamat email di kolom Email',
+      'Pilih "Admin" dari dropdown Role',
+      'Buka halaman Settings',
+    ],
+    titles: [
+      'Meninjau Pull Request web-app',
+      'Mengatur Preferensi Notifikasi Slack',
+      'Mengirim Laporan Pengeluaran di Workday',
+      'Membuat Repositori di Organisasi GitHub',
+    ],
+    screenSteps: [
+      'Klik "Downloads" di File Explorer',
+      'Pilih "Dark" dari daftar Theme',
+      'Masukkan "Quarterly report" sebagai nama file',
+      'Tekan Ctrl+S untuk menyimpan dokumen',
+    ],
+    descriptions: [
+      'Mengatur ulang kata sandi pengguna yang terkunci dari panel admin Okta. Untuk staf dukungan TI.',
+      'Mengatur channel Slack mana yang mengirim notifikasi desktop dan menetapkan jadwal jangan ganggu.',
+    ],
+  },
 };
 
 export function resolveExamples(locale: string): PromptExamples {

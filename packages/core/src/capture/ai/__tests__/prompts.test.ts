@@ -53,6 +53,11 @@ describe('getLanguageSuffix', () => {
     expect(getLanguageSuffix('zh-TW')).toContain('台灣繁體中文');
   });
 
+  it('writes the Indonesian instruction in Indonesian', () => {
+    expect(getLanguageSuffix('id')).toContain('dalam bahasa Indonesia');
+    expect(getLanguageSuffix('id-ID')).toBe(getLanguageSuffix('id'));
+  });
+
   it('gives Hong Kong the Traditional Chinese instruction, not the Simplified one', () => {
     expect(getLanguageSuffix('zh-HK')).toBe(getLanguageSuffix('zh-TW'));
     expect(getLanguageSuffix('zh')).toBe(getLanguageSuffix('zh-CN'));
@@ -87,10 +92,6 @@ describe('getLanguageSuffix', () => {
 });
 
 describe('AI_LANGUAGES', () => {
-  it('has 10 supported languages', () => {
-    expect(AI_LANGUAGES).toHaveLength(10);
-  });
-
   it('includes English as first entry', () => {
     expect(AI_LANGUAGES[0]).toEqual({ code: 'en', label: 'English' });
   });
@@ -105,6 +106,7 @@ describe('AI_LANGUAGES', () => {
       'zh-TW',
       'ja',
       'ko',
+      'id',
     ]);
   });
 

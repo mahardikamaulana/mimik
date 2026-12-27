@@ -2,6 +2,7 @@ import { AI_LANGUAGES } from '@mimik/core/capture/ai/prompts';
 import { i18n, localStorage } from '@mimik/core/env';
 import { LanguageLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@mimik/ui';
 import { useEffect, useState } from 'react';
+import { APP_LOCALES } from '../../main/app-locale';
 import { REOPEN_SETTINGS } from './lib/reopen-settings';
 
 export function AppLanguage() {
@@ -25,7 +26,7 @@ export function AppLanguage() {
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="system">{i18n.t('desktop.languageSystem')}</SelectItem>
-        {AI_LANGUAGES.map((language) => (
+        {AI_LANGUAGES.filter(({ code }) => APP_LOCALES.some((locale) => locale === code)).map((language) => (
           <SelectItem key={language.code} value={language.code}>
             <LanguageLabel language={language} />
           </SelectItem>
