@@ -93,7 +93,8 @@ async function clipBuffer(
   signal?: AbortSignal,
 ): Promise<AudioBuffer> {
   const source = config.baseUrl ? `${config.provider}@${config.baseUrl}` : config.provider;
-  const key = await clipKey(source, config.voiceId, config.modelId, segment.text);
+  const model = config.language ? `${config.modelId}@${config.language}` : config.modelId;
+  const key = await clipKey(source, config.voiceId, model, segment.text);
   const cached = await readClip(key);
   if (cached) {
     try {

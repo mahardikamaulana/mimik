@@ -32,7 +32,7 @@ export function speechRequest(config: VoiceoverConfig, text: string): SpeechRequ
     return {
       url: `${base}/text-to-speech/${encodeURIComponent(config.voiceId)}?output_format=mp3_44100_128`,
       headers,
-      body: JSON.stringify({ text, model_id: config.modelId }),
+      body: JSON.stringify({ text, model_id: config.modelId, language_code: config.language }),
     };
   }
 

@@ -50,6 +50,11 @@ describe('speechRequest', () => {
     expect(JSON.parse(request.body)).toEqual({ text: 'Click Save', model_id: 'eleven_turbo_v2_5' });
   });
 
+  it('sends ElevenLabs the language to speak when one is chosen', () => {
+    const request = speechRequest({ ...eleven, modelId: 'eleven_v4', language: 'id' }, 'Klik Simpan');
+    expect(JSON.parse(request.body)).toEqual({ text: 'Klik Simpan', model_id: 'eleven_v4', language_code: 'id' });
+  });
+
   it('posts a server the OpenAI speech request at its own address', () => {
     const request = speechRequest(server, 'Click Save');
     expect(request.url).toBe('http://localhost:8880/v1/audio/speech');

@@ -173,6 +173,8 @@ settings:
   voiceover: "동영상 내레이션"
   voiceoverHint: "내보낸 동영상에서 Mimik이 각 단계의 텍스트를 음성으로 읽어 줘요."
   voiceoverServerNeedsOpenai: "내레이션을 사용하려면 OpenAI 호환 서버가 필요해요."
+  voiceoverLanguage: "언어"
+  voiceoverLanguageAuto: "자동"
   voiceSample: "음성 테스트"
   voiceSampleStop: "중지"
   voiceSampleLoading: "테스트 생성 중…"

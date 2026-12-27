@@ -97,6 +97,7 @@ export interface Settings {
   voiceoverApiKeys: VoiceoverApiKeys;
   voiceoverVoiceId: string;
   voiceoverModelId: string;
+  voiceoverLanguage: string;
   blurPresets: Record<string, boolean>;
   targetColor: string;
   brandColor: string;

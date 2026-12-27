@@ -6,7 +6,15 @@ import {
   resolveServer,
 } from '@/core/capture/ai/keys';
 import { normalizeBaseUrl } from '@/core/capture/ai/models';
-import { modelForProvider, type VoiceoverProviderKey, voiceForProvider, voiceoverProviderOrDefault } from './providers';
+import {
+  AUTO_LANGUAGE,
+  modelForProvider,
+  modelTakesLanguage,
+  type VoiceoverProviderKey,
+  voiceForProvider,
+  voiceoverLanguageOrAuto,
+  voiceoverProviderOrDefault,
+} from './providers';
 
 export type VoiceoverApiKeys = Partial<Record<VoiceoverProviderKey, string>>;
 
@@ -14,6 +22,7 @@ export const VOICEOVER_SETTINGS = [
   'voiceoverProvider',
   'voiceoverVoiceId',
   'voiceoverModelId',
+  'voiceoverLanguage',
   ...AI_CREDENTIAL_SETTINGS,
 ] as const;
 
@@ -21,6 +30,7 @@ export interface VoiceoverSettings extends AiSettingsStored {
   voiceoverProvider?: unknown;
   voiceoverVoiceId?: unknown;
   voiceoverModelId?: unknown;
+  voiceoverLanguage?: unknown;
 }
 
 export interface VoiceoverConfig {
@@ -28,6 +38,7 @@ export interface VoiceoverConfig {
   apiKey: string;
   voiceId: string;
   modelId: string;
+  language?: string;
   baseUrl?: string;
   headers?: Record<string, string>;
 }
@@ -53,11 +64,14 @@ function credentials(
 
 export function resolveVoiceoverConfig(stored: VoiceoverSettings): VoiceoverConfig {
   const provider = voiceoverProviderOrDefault(stored.voiceoverProvider);
+  const modelId = modelForProvider(provider, trimmed(stored.voiceoverModelId));
+  const language = voiceoverLanguageOrAuto(stored.voiceoverLanguage);
   return {
     provider,
     ...credentials(provider, stored),
     voiceId: voiceForProvider(provider, trimmed(stored.voiceoverVoiceId)),
-    modelId: modelForProvider(provider, trimmed(stored.voiceoverModelId)),
+    modelId,
+    ...(language !== AUTO_LANGUAGE && modelTakesLanguage(provider, modelId) ? { language } : {}),
   };
 }
 

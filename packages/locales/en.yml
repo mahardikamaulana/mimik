@@ -169,6 +169,8 @@ settings:
   voiceover: "Video voice-over"
   voiceoverHint: "Mimik speaks each step's text over the exported video."
   voiceoverServerNeedsOpenai: "Voice-over needs a server compatible with OpenAI."
+  voiceoverLanguage: "Language"
+  voiceoverLanguageAuto: "Automatic"
   voiceSample: "Test the voice"
   voiceSampleStop: "Stop"
   voiceSampleLoading: "Generating the test…"

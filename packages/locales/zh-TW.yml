@@ -173,6 +173,8 @@ settings:
   voiceover: "影片配音"
   voiceoverHint: "Mimik 會在匯出影片中朗讀各步驟文字。"
   voiceoverServerNeedsOpenai: "配音需要相容 OpenAI 的伺服器。"
+  voiceoverLanguage: "語言"
+  voiceoverLanguageAuto: "自動"
   voiceSample: "測試語音"
   voiceSampleStop: "停止"
   voiceSampleLoading: "正在產生測試…"

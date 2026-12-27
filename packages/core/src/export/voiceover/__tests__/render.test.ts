@@ -92,6 +92,16 @@ describe('renderVoiceover', () => {
     expect(synthesizeSpeech).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the clips of each language apart in the cache', async () => {
+    synthesizeSpeech.mockResolvedValue(new ArrayBuffer(4));
+
+    await renderVoiceover(SEGMENTS, { ...CONFIG, modelId: 'eleven_v4', language: 'id' });
+    await renderVoiceover(SEGMENTS, { ...CONFIG, modelId: 'eleven_v4' });
+
+    expect(clipKey).toHaveBeenNthCalledWith(1, 'openai', 'alloy', 'eleven_v4@id', 'Open billing');
+    expect(clipKey).toHaveBeenNthCalledWith(2, 'openai', 'alloy', 'eleven_v4', 'Open billing');
+  });
+
   it('keeps the clips of each server apart in the cache', async () => {
     synthesizeSpeech.mockResolvedValue(new ArrayBuffer(4));
 

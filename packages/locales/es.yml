@@ -169,6 +169,8 @@ settings:
   voiceover: "Voz en off del vídeo"
   voiceoverHint: "Mimik lee el texto de cada paso sobre el vídeo exportado."
   voiceoverServerNeedsOpenai: "La voz en off necesita un servidor compatible con OpenAI."
+  voiceoverLanguage: "Idioma"
+  voiceoverLanguageAuto: "Automático"
   voiceSample: "Probar la voz"
   voiceSampleStop: "Detener"
   voiceSampleLoading: "Generando la prueba…"

@@ -1,10 +1,12 @@
 import { localStorage } from '@mimik/core/env';
 import { resolveVoiceoverConfig, VOICEOVER_SETTINGS } from '@mimik/core/export/voiceover/config';
 import {
+  AUTO_LANGUAGE,
   DEFAULT_VOICEOVER_PROVIDER,
   VOICEOVER_PROVIDERS,
   type VoiceoverProviderKey,
   type VoiceoverVoice,
+  voiceoverLanguageOrAuto,
   voiceoverProvider,
 } from '@mimik/core/export/voiceover/providers';
 import { useCallback, useEffect, useState } from 'react';
@@ -24,6 +26,7 @@ export function useVoiceoverSettings(
   const [provider, setProviderState] = useState<VoiceoverProviderKey>(DEFAULT_VOICEOVER_PROVIDER);
   const [voiceId, setVoiceIdState] = useState(VOICEOVER_PROVIDERS.openai.defaultVoice);
   const [modelId, setModelIdState] = useState(VOICEOVER_PROVIDERS.openai.defaultModel);
+  const [language, setLanguageState] = useState<string>(AUTO_LANGUAGE);
   const [voices, setVoices] = useState<VoiceoverVoice[]>(VOICEOVER_PROVIDERS.openai.voices);
   const onServer = provider === 'server';
   const apiKey = (onServer ? keys.server.apiKey : (keys.keys[provider] ?? '')).trim();
@@ -36,6 +39,7 @@ export function useVoiceoverSettings(
       const custom = config.provider === 'server';
       setVoiceIdState(custom ? storedText(stored.voiceoverVoiceId) : config.voiceId);
       setModelIdState(custom ? storedText(stored.voiceoverModelId) : config.modelId);
+      setLanguageState(voiceoverLanguageOrAuto(stored.voiceoverLanguage));
     });
   }, []);
 
@@ -94,15 +98,25 @@ export function useVoiceoverSettings(
     [save],
   );
 
+  const setLanguage = useCallback(
+    (next: string) => {
+      setLanguageState(next);
+      save({ voiceoverLanguage: next });
+    },
+    [save],
+  );
+
   return {
     provider,
     voiceId,
     modelId,
+    language,
     voices,
     serverReady,
     hasKey: onServer ? serverReady : apiKey.length > 0,
     setProvider,
     setVoiceId,
     setModelId,
+    setLanguage,
   };
 }

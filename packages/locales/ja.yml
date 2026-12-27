@@ -173,6 +173,8 @@ settings:
   voiceover: "動画の音声ナレーション"
   voiceoverHint: "エクスポートした動画で、Mimikが各ステップの文章を読み上げます。"
   voiceoverServerNeedsOpenai: "音声ナレーションには、OpenAI互換のサーバーが必要です。"
+  voiceoverLanguage: "言語"
+  voiceoverLanguageAuto: "自動"
   voiceSample: "音声をテスト"
   voiceSampleStop: "停止"
   voiceSampleLoading: "テストを生成中…"

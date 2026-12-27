@@ -1,6 +1,9 @@
 import { KEY_PROVIDER_LABELS, SERVER } from '@mimik/core/capture/ai/keys';
 import { i18n } from '@mimik/core/env';
 import {
+  AUTO_LANGUAGE,
+  modelTakesLanguage,
+  VOICEOVER_LANGUAGES,
   VOICEOVER_PROVIDER_KEYS,
   VOICEOVER_PROVIDERS,
   type VoiceoverProviderKey,
@@ -32,6 +35,7 @@ export function VoiceoverSettings({ keys, listVoices, onOpenKeys, onChange }: Vo
       voiceover.provider,
       voiceover.voiceId,
       voiceover.modelId,
+      voiceover.language,
       keys.keys[voiceover.provider],
       keys.server,
     ]),
@@ -116,6 +120,27 @@ export function VoiceoverSettings({ keys, listVoices, onOpenKeys, onChange }: Vo
           </Select>
         )}
       </div>
+
+      {modelTakesLanguage(voiceover.provider, voiceover.modelId) && (
+        <div>
+          <label className="block text-[11px] font-semibold text-foreground mb-1">
+            {i18n.t('settings.voiceoverLanguage')}
+          </label>
+          <Select value={voiceover.language} onValueChange={voiceover.setLanguage}>
+            <SelectTrigger className="h-8" aria-label={i18n.t('settings.voiceoverLanguage')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={AUTO_LANGUAGE}>{i18n.t('settings.voiceoverLanguageAuto')}</SelectItem>
+              {VOICEOVER_LANGUAGES.map((option) => (
+                <SelectItem key={option.code} value={option.code}>
+                  {option.label} ({option.code})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div>
         <Button

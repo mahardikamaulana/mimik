@@ -60,6 +60,30 @@ describe('resolveVoiceoverConfig', () => {
   });
 });
 
+describe('resolveVoiceoverConfig language', () => {
+  const eleven = { voiceoverProvider: 'elevenlabs', voiceoverModelId: 'eleven_v4', voiceoverLanguage: 'id' };
+
+  it.each(['eleven_v4', 'eleven_v4_turbo'])('keeps the chosen language for %s', (modelId) => {
+    expect(resolveVoiceoverConfig({ ...eleven, voiceoverModelId: modelId })).toMatchObject({ modelId, language: 'id' });
+  });
+
+  it.each([undefined, '', 'auto', 'xx'])('leaves the language to the model when the setting is %j', (stored) => {
+    expect(resolveVoiceoverConfig({ ...eleven, voiceoverLanguage: stored })).not.toHaveProperty('language');
+  });
+
+  it('drops the language for a model or provider that does not take one', () => {
+    expect(resolveVoiceoverConfig({ ...eleven, voiceoverModelId: 'eleven_multilingual_v2' })).not.toHaveProperty(
+      'language',
+    );
+    expect(resolveVoiceoverConfig({ ...eleven, voiceoverProvider: 'openai' })).not.toHaveProperty('language');
+  });
+
+  it('leaves a model saved before v4 as it was', () => {
+    const config = resolveVoiceoverConfig({ voiceoverProvider: 'elevenlabs', voiceoverModelId: 'eleven_flash_v2_5' });
+    expect(config.modelId).toBe('eleven_flash_v2_5');
+  });
+});
+
 describe('hasVoiceoverKey', () => {
   it('reports no key when nothing is set anywhere', () => {
     expect(hasVoiceoverKey({})).toBe(false);

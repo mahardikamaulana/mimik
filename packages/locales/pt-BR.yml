@@ -169,6 +169,8 @@ settings:
   voiceover: "Narração do vídeo"
   voiceoverHint: "O Mimik lê o texto de cada passo sobre o vídeo exportado."
   voiceoverServerNeedsOpenai: "A narração do vídeo precisa de um servidor compatível com OpenAI."
+  voiceoverLanguage: "Idioma"
+  voiceoverLanguageAuto: "Automático"
   voiceSample: "Testar a voz"
   voiceSampleStop: "Parar"
   voiceSampleLoading: "Gerando o teste…"
