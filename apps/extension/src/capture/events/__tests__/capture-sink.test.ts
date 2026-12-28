@@ -232,6 +232,38 @@ describe('the text a typing step ends up with', () => {
   });
 });
 
+describe('capturing the screen without a click', () => {
+  it('records what the pointer is on as a capture, not a click', async () => {
+    handle = startCapture('guide-1', true, recordingSink());
+    const button = place('button');
+    button.textContent = 'Save';
+    document.elementFromPoint = () => button;
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10, clientY: 20 }));
+
+    handle.captureNow();
+    await settle();
+
+    expect(captured).toMatchObject([{ action: 'capture', elementMeta: { tag: 'button', textContent: 'Save' } }]);
+  });
+
+  it('records the whole page by its title, wherever the pointer was left', async () => {
+    handle = startCapture('guide-1', true, recordingSink());
+    document.title = 'Orders';
+    document.elementFromPoint = () => place('button');
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10, clientY: 20 }));
+
+    handle.captureNow(true);
+    await settle();
+
+    expect(captured).toMatchObject([
+      {
+        action: 'capture',
+        elementMeta: { tag: 'body', ariaLabel: 'Orders', textContent: null, rect: { x: 0, y: 0, width: innerWidth } },
+      },
+    ]);
+  });
+});
+
 describe('startCapture against a sink that is not the extension', () => {
   it('emits steps into whatever sink it is handed', async () => {
     handle = startCapture('guide-1', true, recordingSink());

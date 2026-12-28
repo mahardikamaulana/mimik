@@ -66,6 +66,7 @@ guideme:
   repairFailed: "Mimik 无法使用该元素。请尝试其他元素。"
   repairNoPage: "Mimik 无法在此标签页中使用。请打开该步骤的页面后重试。"
   manualStep: "已编辑的步骤无法自动检测。完成后请点击“下一步”。"
+  lookStep: "此步骤无需点击。查看后请点击“下一步”。"
   stepOf: "第 $1 步，共 $2 步"
   noDescription: 无描述
   prev: 上一步
@@ -775,6 +776,8 @@ onboarding:
   demoGuideMeta: "2 个步骤 · 刚刚"
 
 steps:
+  capture: "查看“$1”"
+  captureScreen: "查看屏幕"
   pressKey: '在“$2”上按 $1'
   toggleCheckbox: '切换“$1”'
   select: '选择“$1”'
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "删除这份转写文本？此操作无法撤销。"
 
 stepKind:
+  view: "查看"
   click: "点击"
   type: "输入"
   key: "按键"

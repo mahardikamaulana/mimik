@@ -66,6 +66,7 @@ guideme:
   repairFailed: "이 요소는 사용할 수 없어요. 다른 요소를 선택해 주세요."
   repairNoPage: "이 탭에서는 Mimik을 사용할 수 없어요. 단계의 페이지를 열고 다시 시도해 주세요."
   manualStep: "편집한 단계는 감지할 수 없어요. 직접 진행한 뒤 '다음'을 클릭해 주세요."
+  lookStep: "이 단계에서는 클릭할 것이 없어요. 확인한 뒤 '다음'을 클릭해 주세요."
   stepOf: "$2단계 중 $1단계"
   noDescription: "설명 없음"
   prev: "이전"
@@ -775,6 +776,8 @@ onboarding:
   demoGuideMeta: "단계 2개 · 방금"
 
 steps:
+  capture: '"$1" 확인'
+  captureScreen: "화면 확인"
   pressKey: '"$2"에서 $1 누르기'
   toggleCheckbox: '"$1" 선택/해제'
   select: '"$1" 선택'
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "이 녹취록을 삭제할까요? 되돌릴 수 없어요."
 
 stepKind:
+  view: "보기"
   click: "클릭"
   type: "입력"
   key: "키"

@@ -349,10 +349,10 @@ export class DesktopRecorder {
     const repeat = isRepeatClick(this.lastClick, pressed);
     this.lastClick = pressed;
     if (repeat) return;
-    this.clickAt(clickAction(action.button), point);
+    this.recordAt(clickAction(action.button), point);
   }
 
-  private clickAt(action: StepAction, point: Point): void {
+  private recordAt(action: StepAction, point: Point): void {
     this.finalizeInput();
     this.watchPassword();
     const element = this.lookup(point);
@@ -533,7 +533,7 @@ export class DesktopRecorder {
 
   captureNow(point: Point): void {
     if (!this.isRecording) return;
-    this.clickAt('click', point);
+    this.recordAt('capture', point);
   }
 
   async capture(point: Point): Promise<void> {

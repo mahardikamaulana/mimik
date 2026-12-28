@@ -66,6 +66,7 @@ guideme:
   repairFailed: "Mimik no puede usar ese elemento. Prueba con otro."
   repairNoPage: "Mimik no funciona en esta pestaña. Abre la página del paso e inténtalo de nuevo."
   manualStep: "Los pasos editados no se detectan. Pulsa Siguiente cuando lo hayas hecho."
+  lookStep: "En este paso no hay nada que pulsar. Échale un vistazo y pulsa Siguiente."
   stepOf: "Paso $1 de $2"
   noDescription: Sin descripción
   prev: Anterior
@@ -775,6 +776,8 @@ onboarding:
   demoGuideMeta: "2 pasos · ahora"
 
 steps:
+  capture: 'Mirar "$1"'
+  captureScreen: "Mirar la pantalla"
   pressKey: 'Pulsar $1 en "$2"'
   toggleCheckbox: 'Marcar "$1"'
   select: 'Seleccionar "$1"'
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "¿Eliminar esta transcripción? No se puede deshacer."
 
 stepKind:
+  view: "Vista"
   click: "Clic"
   type: "Escribir"
   key: "Tecla"

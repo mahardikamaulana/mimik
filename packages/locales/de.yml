@@ -57,6 +57,7 @@ library:
 
 guideme:
   manualStep: "Bearbeitete Schritte werden nicht erkannt. Klicke auf Weiter, wenn du fertig bist."
+  lookStep: "In diesem Schritt gibt es nichts anzuklicken. Sieh es dir an und klicke dann auf Weiter."
   roadblock: "Dieser Schritt ist auf der Seite nicht zu finden. Führe ihn selbst aus, um weiterzumachen."
   pickElement: "Element neu auswählen"
   picking: "Klicke auf das richtige Element auf der Seite"
@@ -705,6 +706,8 @@ onboarding:
   demoGuideMeta: "2 Schritte · gerade eben"
 
 steps:
+  capture: '"$1" ansehen'
+  captureScreen: "Bildschirm ansehen"
   pressKey: '$1 auf "$2" drücken'
   toggleCheckbox: '"$1" umschalten'
   select: '"$1" auswählen'
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "Dieses Transkript löschen? Das lässt sich nicht rückgängig machen."
 
 stepKind:
+  view: "Ansicht"
   click: "Klick"
   type: "Eingabe"
   key: "Taste"

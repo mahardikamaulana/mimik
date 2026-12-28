@@ -699,7 +699,7 @@ export interface VideoExportControls {
   signal?: AbortSignal;
 }
 
-export type StepKind = 'click' | 'type' | 'key' | 'navigate' | 'note';
+export type StepKind = 'click' | 'type' | 'key' | 'navigate' | 'view' | 'note';
 
 export interface VideoChapter {
   stepId: string;
@@ -716,6 +716,7 @@ export function stepKind(step: Step): StepKind {
   if (action.startsWith('keydown:')) return 'key';
   if (action === 'input') return 'type';
   if (action === 'navigate') return 'navigate';
+  if (action === 'capture') return 'view';
   return 'click';
 }
 

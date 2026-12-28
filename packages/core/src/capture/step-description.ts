@@ -111,6 +111,8 @@ export function buildFallbackDescription(action: string, meta: ElementMeta, type
       return i18n.t('steps.drag', [target]);
     case 'navigate':
       return i18n.t('steps.navigate');
+    case 'capture':
+      return name ? i18n.t('steps.capture', [name]) : i18n.t('steps.captureScreen');
     default:
       return i18n.t('steps.defaultAction', [action, target]);
   }

@@ -48,7 +48,7 @@ let lastClickTime = 0;
 
 export interface CaptureHandle {
   stop: () => Promise<void>;
-  captureNow: () => void;
+  captureNow: (wholePage?: boolean) => void;
 }
 
 const PASSIVE_CAPTURE = { capture: true, passive: true } as const;
@@ -132,6 +132,21 @@ class CaptureController {
         domContext: extractDOMContext(target, action),
       });
     };
+  }
+
+  private capturePage() {
+    return async () =>
+      this.sink.captureStep({
+        guideId: this.guideId,
+        action: 'capture',
+        elementMeta: {
+          ...extractElementMeta(document.body),
+          textContent: null,
+          ariaLabel: document.title || null,
+          rect: { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight },
+        },
+        domContext: extractDOMContext(document.body, 'capture'),
+      });
   }
 
   private enqueue(task: () => Promise<unknown>, after?: (result: unknown) => void) {
@@ -334,11 +349,16 @@ class CaptureController {
     this.pointer = { x: pe.clientX, y: pe.clientY };
   }
 
-  captureNow() {
-    const point = this.pointer ?? undefined;
-    const raw = point ? document.elementFromPoint(point.x, point.y) : document.activeElement;
+  captureNow(wholePage = false) {
+    const point = wholePage ? undefined : (this.pointer ?? undefined);
+    const pointed = point ? document.elementFromPoint(point.x, point.y) : document.activeElement;
+    const raw = wholePage ? null : pointed;
     const target = raw && !isMimikElement(raw) ? findFocusableAncestor(raw) : document.body;
-    this.enqueue(this.capture('click', target, point));
+    this.enqueue(
+      target === document.body || target === document.documentElement
+        ? this.capturePage()
+        : this.capture('capture', target, point),
+    );
   }
 
   private onPointerDown(e: Event) {
@@ -397,6 +417,6 @@ export function startCapture(
   const controller = new CaptureController(guideId, isTopFrame, sink);
   return {
     stop: () => controller.stop(),
-    captureNow: () => controller.captureNow(),
+    captureNow: (wholePage) => controller.captureNow(wholePage),
   };
 }

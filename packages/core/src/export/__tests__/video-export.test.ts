@@ -418,6 +418,7 @@ describe('stepKind', () => {
   it('reads typing apart from clicking', () => {
     expect(stepKind(step({ action: 'input' }))).toBe('type');
     expect(stepKind(step({ action: 'click' }))).toBe('click');
+    expect(stepKind(step({ action: 'capture' }))).toBe('view');
   });
 
   it('recognises any key press', () => {

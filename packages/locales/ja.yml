@@ -66,6 +66,7 @@ guideme:
   repairFailed: "この要素は使用できません。別の要素を選んでください。"
   repairNoPage: "このタブではMimikを使用できません。ステップのページを開いて、もう一度お試しください。"
   manualStep: "編集したステップは検出できません。操作が終わったら「次へ」をクリックしてください。"
+  lookStep: "このステップではクリックする必要はありません。確認したら「次へ」をクリックしてください。"
   stepOf: "ステップ$1/$2"
   noDescription: "説明なし"
   prev: "前へ"
@@ -775,6 +776,8 @@ onboarding:
   demoGuideMeta: "2ステップ · たった今"
 
 steps:
+  capture: "「$1」を確認"
+  captureScreen: "画面を確認"
   pressKey: "「$2」で$1キーを押す"
   toggleCheckbox: "「$1」を切り替え"
   select: "「$1」を選択"
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "この文字起こしを削除しますか？この操作は元に戻せません。"
 
 stepKind:
+  view: "表示"
   click: "クリック"
   type: "入力"
   key: "キー"

@@ -37,6 +37,10 @@ describe('stepRequiresManual', () => {
     expect(stepRequiresManual(step({ elementMeta: undefined }), null)).toBe(true);
   });
 
+  it('requires manual advance for a step where nothing was clicked', () => {
+    expect(stepRequiresManual(step({ action: 'capture' }), shot(captured))).toBe(true);
+  });
+
   it('stays automatic when there is no screenshot to inspect', () => {
     expect(stepRequiresManual(step(), null)).toBe(false);
   });

@@ -15,6 +15,7 @@ export async function photographElement(
   const img = await createImageBitmap(blob);
   const { width, height } = img;
   img.close();
+  const wholePage = meta.tag === 'body';
   const screenshot = screenshotForElement(
     {
       id: crypto.randomUUID(),
@@ -24,8 +25,9 @@ export async function photographElement(
       width,
       height,
       targetColor: targetColor as string,
+      zoom: wholePage ? 'none' : 'element',
     },
     meta,
   );
-  return { screenshot, src };
+  return { screenshot: wholePage ? { ...screenshot, edits: { target: null } } : screenshot, src };
 }

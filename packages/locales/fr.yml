@@ -66,6 +66,7 @@ guideme:
   repairFailed: "Mimik ne peut pas utiliser cet élément. Essayez-en un autre."
   repairNoPage: "Mimik ne fonctionne pas dans cet onglet. Ouvrez la page de l'étape et réessayez."
   manualStep: "Les étapes modifiées ne sont pas détectées. Cliquez sur Suiv. une fois l'étape faite."
+  lookStep: "Il n'y a rien à cliquer dans cette étape. Regardez, puis cliquez sur Suiv."
   stepOf: "Étape $1 sur $2"
   noDescription: Aucune description
   prev: "Préc."
@@ -775,6 +776,8 @@ onboarding:
   demoGuideMeta: "2 étapes · à l'instant"
 
 steps:
+  capture: 'Regarder "$1"'
+  captureScreen: "Regarder l'écran"
   pressKey: 'Appuyer sur $1 dans "$2"'
   toggleCheckbox: 'Cocher "$1"'
   select: 'Sélectionner "$1"'
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "Supprimer cette transcription ? Cette action est irréversible."
 
 stepKind:
+  view: "Vue"
   click: "Clic"
   type: "Saisie"
   key: "Touche"

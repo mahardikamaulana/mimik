@@ -44,8 +44,8 @@ export class CaptureSession {
     this.capture = startCapture(guideId, isTopFrame);
   }
 
-  captureNow(): void {
-    this.capture?.captureNow();
+  captureNow(wholePage: boolean): void {
+    this.capture?.captureNow(wholePage);
   }
 
   stop(): Promise<void> {

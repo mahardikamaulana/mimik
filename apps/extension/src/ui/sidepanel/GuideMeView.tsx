@@ -154,7 +154,7 @@ export function GuideMeView({ guideId, onExit, onComplete }: GuideMeViewProps) {
           {viewedIsManual ? (
             <p className="mx-4 mb-3 flex items-start gap-2 rounded-lg bg-secondary p-3 text-[12px] leading-relaxed text-foreground">
               <TriangleAlert size={14} className="shrink-0 mt-0.5 text-accent" />
-              {i18n.t('guideme.manualStep')}
+              {i18n.t(viewedStep?.action === 'capture' ? 'guideme.lookStep' : 'guideme.manualStep')}
             </p>
           ) : (
             <GuideMeRepairPanel repair={repair} blocked={showRoadblock} typing={viewedStep?.action === 'input'} />

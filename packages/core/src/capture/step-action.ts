@@ -7,4 +7,5 @@ export type StepAction =
   | 'cut'
   | 'drag'
   | 'navigate'
+  | 'capture'
   | `keydown:${string}`;

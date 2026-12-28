@@ -32,7 +32,7 @@ const actions = {
   discardRecording: vi.fn(),
   pauseRecording: vi.fn(),
   resumeRecording: vi.fn(),
-  captureNow: vi.fn(),
+  capturePage: vi.fn(),
   startGuideMe: vi.fn(),
 };
 const tools = createMcpTools(actions);

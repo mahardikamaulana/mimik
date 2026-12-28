@@ -4,7 +4,7 @@ import { resolveTarget } from '@/core/screenshot/geometry';
 const POSITION_TOLERANCE = 1;
 
 export function stepRequiresManual(step: Step, screenshot: Screenshot | null | undefined): boolean {
-  if (!step.elementMeta) return true;
+  if (!step.elementMeta || step.action === 'capture') return true;
   if (!screenshot?.bounds) return false;
 
   const target = screenshot.edits?.target;

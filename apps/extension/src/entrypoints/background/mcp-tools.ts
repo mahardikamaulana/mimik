@@ -44,7 +44,7 @@ interface McpActions {
   discardRecording: () => Promise<{ discarded: boolean }>;
   pauseRecording: () => Promise<boolean>;
   resumeRecording: () => Promise<boolean>;
-  captureNow: () => Promise<boolean>;
+  capturePage: () => Promise<boolean>;
   startGuideMe: (guideId: string) => Promise<{ started: boolean; error?: string }>;
 }
 
@@ -188,7 +188,7 @@ export function createMcpTools(actions: McpActions): McpTools {
     },
 
     capture_screen: async () => {
-      if (!(await actions.captureNow())) throw new Error('Mimik is not recording.');
+      if (!(await actions.capturePage())) throw new Error('Mimik is not recording.');
       return { result: { capturing: true } };
     },
 

@@ -66,6 +66,7 @@ guideme:
   repairFailed: "Mimik can't use that element. Try another one."
   repairNoPage: "Mimik can't work on this tab. Open the step's page and try again."
   manualStep: "Edited steps can't be detected. Click Next when you've done it."
+  lookStep: "There's nothing to click in this step. Have a look, then click Next."
   stepOf: "Step $1 of $2"
   noDescription: No description
   prev: Prev
@@ -775,6 +776,8 @@ onboarding:
   demoGuideMeta: "2 steps · just now"
 
 steps:
+  capture: 'Look at "$1"'
+  captureScreen: "Look at the screen"
   pressKey: 'Press $1 on "$2"'
   toggleCheckbox: 'Toggle "$1"'
   select: 'Select "$1"'
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "Delete this transcript? This can't be undone."
 
 stepKind:
+  view: "View"
   click: "Click"
   type: "Type"
   key: "Key"

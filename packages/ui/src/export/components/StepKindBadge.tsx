@@ -6,6 +6,7 @@ const STYLES: Record<StepKind, string> = {
   type: 'border border-violet-light/50 bg-violet-light/10 text-violet-mid',
   key: 'bg-secondary text-foreground',
   navigate: 'border border-dashed border-border text-muted-foreground',
+  view: 'border border-dashed border-border text-muted-foreground',
   note: 'bg-muted text-muted-foreground',
 };
 

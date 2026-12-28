@@ -66,6 +66,7 @@ guideme:
   repairFailed: "O Mimik não consegue usar esse elemento. Tente outro."
   repairNoPage: "O Mimik não funciona nesta aba. Abra a página do passo e tente de novo."
   manualStep: "Passos editados não são detectados. Clique em Próximo quando terminar."
+  lookStep: "Não há nada para clicar neste passo. Dê uma olhada e clique em Próximo."
   stepOf: "Passo $1 de $2"
   noDescription: Sem descrição
   prev: Anterior
@@ -775,6 +776,8 @@ onboarding:
   demoGuideMeta: "2 passos · agora"
 
 steps:
+  capture: 'Ver "$1"'
+  captureScreen: "Ver a tela"
   pressKey: 'Pressionar $1 em "$2"'
   toggleCheckbox: 'Marcar "$1"'
   select: 'Selecionar "$1"'
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "Excluir esta transcrição? Não é possível desfazer."
 
 stepKind:
+  view: "Tela"
   click: "Clique"
   type: "Digitar"
   key: "Tecla"

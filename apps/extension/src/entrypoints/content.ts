@@ -79,7 +79,7 @@ function createTabMessageHandler(
 
       case TabMessage.CAPTURE_NOW:
         if (window.self !== window.top) return false;
-        session.captureNow();
+        session.captureNow(msg.wholePage === true);
         sendResponse({ queued: session.isActive });
         return true;
 

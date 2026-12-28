@@ -66,6 +66,7 @@ guideme:
   repairFailed: "Mimik 無法使用這個元素。請試試其他元素。"
   repairNoPage: "Mimik 無法在這個分頁中使用。請開啟該步驟的頁面後再試一次。"
   manualStep: "編輯過的步驟無法偵測。完成後請點擊「下一步」。"
+  lookStep: "這個步驟不需要點擊。查看後請點擊「下一步」。"
   stepOf: "第 $1 步，共 $2 步"
   noDescription: "沒有說明"
   prev: "上一步"
@@ -775,6 +776,8 @@ onboarding:
   demoGuideMeta: "2 個步驟 · 剛剛"
 
 steps:
+  capture: "查看「$1」"
+  captureScreen: "查看畫面"
   pressKey: "在「$2」上按 $1"
   toggleCheckbox: "切換「$1」"
   select: "選擇「$1」"
@@ -911,6 +914,7 @@ transcript:
   confirmDelete: "要刪除這份逐字稿嗎？此動作無法復原。"
 
 stepKind:
+  view: "查看"
   click: "點擊"
   type: "輸入"
   key: "按鍵"

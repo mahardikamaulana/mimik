@@ -148,12 +148,12 @@ async function discardRecording() {
   return { discarded: true };
 }
 
-async function captureNow(): Promise<boolean> {
+async function captureNow(wholePage = false): Promise<boolean> {
   await waitUntilReady();
   if (getStateUpdate().state !== CaptureState.RECORDING) return false;
   const tab = await getActiveTab();
   if (!tab?.id) return false;
-  await sendMessageToTab(tab.id, { type: TabMessage.CAPTURE_NOW });
+  await sendMessageToTab(tab.id, { type: TabMessage.CAPTURE_NOW, wholePage });
   return true;
 }
 
@@ -295,7 +295,7 @@ export default defineBackground(() => {
       if (state === CaptureState.RECORDING) await pauseCapture('manual');
       else if (state === CaptureState.PAUSED) await resume();
     },
-    capture: captureNow,
+    capture: () => captureNow(),
   });
 
   if (import.meta.env.BROWSER !== 'firefox') {
@@ -306,7 +306,7 @@ export default defineBackground(() => {
         discardRecording,
         pauseRecording: () => pauseCapture('manual'),
         resumeRecording: resume,
-        captureNow,
+        capturePage: () => captureNow(true),
         startGuideMe,
       }),
     );
