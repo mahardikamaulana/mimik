@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.9.0.2](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.1...v1.9.0.2) (2026-12-28)
+
+### Features
+
+* Let an assistant on your computer record, edit and split guides, after you allow it in the settings
+* Search finds guides by their steps, site or app, and opens the matching step
+* Repair a step in Guide Me by picking its element again on the page
+
+### Bug Fixes
+
+* Typing in one field stays a single step, with the value the page shows afterwards
+* Fields are named by their label, without help and required marks
+* Typing steps are described in the AI language you chose
+* A captured screen says what to look at instead of claiming a click
+* Long notes appear in full in videos and GIFs, for as long as they take to read
+
 ## [1.9.0.1](https://github.com/mahardikamaulana/mimik/compare/v1.9.0...v1.9.0.1) (2026-12-27)
 
 ### Features
