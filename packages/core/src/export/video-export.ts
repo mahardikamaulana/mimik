@@ -1,4 +1,5 @@
 import { i18n, localStorage } from '@/core/env';
+import { type BlockLayout, layoutBlock, pageAt } from '@/core/export/block-layout';
 import type { Branding } from '@/core/export/branding';
 import { dataUrlToBytes, fitLogo, loadBranding } from '@/core/export/branding';
 import type { ExportOptions } from '@/core/export/options';
@@ -15,8 +16,8 @@ import {
   STEP_SECONDS,
   STEP_ZOOM_TRANSITION_SEC,
   STEP_ZOOMED_OUT_SEC,
+  silentTimeline,
   TRANSITION_SECONDS,
-  uniformTimeline,
   type VideoContainer,
   type VideoTimeline,
   VOICE_LEAD_SEC,
@@ -83,15 +84,10 @@ const BLOCK_BLUR = 'blur(24px)';
 const BLOCK_OVERSCAN = 1.12;
 const BLOCK_WASH = 'rgba(30, 27, 75, 0.7)';
 const BLOCK_WASH_FLAT = 'rgba(30, 27, 75, 0.86)';
-const BLOCK_MAX_WIDTH_RATIO = 0.72;
-const HEADING_FONT_SIZE = 58;
-const HEADING_LINE_HEIGHT = 74;
-const HEADING_MAX_LINES = 3;
-const CALLOUT_FONT_SIZE = 36;
-const CALLOUT_LINE_HEIGHT = 50;
-const CALLOUT_MAX_LINES = 4;
 const CALLOUT_BAR_WIDTH = 6;
 const CALLOUT_BAR_GAP = 26;
+const PAGE_FONT_SIZE = 18;
+const PAGE_BOTTOM = 32;
 
 export { FPS, STEP_SECONDS };
 
@@ -387,6 +383,7 @@ interface BlockLayer {
   description: string;
   backdrop: ImageBitmap | null;
   blurred: boolean;
+  layout?: BlockLayout | null;
 }
 
 type StepLayer = ScreenshotLayer | BlockLayer;
@@ -484,41 +481,57 @@ function releaseLayer(layer: StepLayer) {
   else layer.backdrop?.close();
 }
 
-function drawBlockText(ctx: Ctx, layer: BlockLayer) {
-  const heading = layer.blockType === 'heading';
-  const fontSize = heading ? HEADING_FONT_SIZE : CALLOUT_FONT_SIZE;
-  const lineHeight = heading ? HEADING_LINE_HEIGHT : CALLOUT_LINE_HEIGHT;
+function blockLayoutOf(ctx: Ctx, layer: BlockLayer): BlockLayout | null {
+  if (layer.layout === undefined) {
+    ctx.save();
+    layer.layout = layoutBlock(layer.description, layer.blockType, (text, fontSize, weight) => {
+      ctx.font = `${weight} ${fontSize}px Poppins, sans-serif`;
+      return ctx.measureText(text).width;
+    });
+    ctx.restore();
+  }
+  return layer.layout;
+}
 
-  ctx.font = `700 ${fontSize}px Poppins, sans-serif`;
-  const lines = wrapLines(
-    layer.description,
-    FRAME_WIDTH * BLOCK_MAX_WIDTH_RATIO,
-    (line) => ctx.measureText(line).width,
-    heading ? HEADING_MAX_LINES : CALLOUT_MAX_LINES,
-  );
-  if (lines.length === 0) return;
+function drawBlockText(ctx: Ctx, layer: BlockLayer, page: number) {
+  const layout = blockLayoutOf(ctx, layer);
+  if (!layout) return;
+  const { pages, fontSize, lineHeight, weight, centered } = layout;
+  const lines = pages[page] ?? [];
+  const bar = layer.blockType !== 'heading';
 
-  const middle = FRAME_HEIGHT / 2;
+  ctx.font = `${weight} ${fontSize}px Poppins, sans-serif`;
+  const widthOf = (shown: typeof lines) =>
+    Math.max(...shown.map((line) => line.indent + ctx.measureText(line.text).width));
+  const textWidth = widthOf(centered ? lines : pages.flat());
   const height = lines.length * lineHeight;
-  const textWidth = Math.max(...lines.map((line) => ctx.measureText(line).width));
-  const centerX = FRAME_WIDTH / 2 + (heading ? 0 : (CALLOUT_BAR_WIDTH + CALLOUT_BAR_GAP) / 2);
+  const top = (FRAME_HEIGHT - height) / 2;
+  const left = (FRAME_WIDTH - textWidth + (bar ? CALLOUT_BAR_WIDTH + CALLOUT_BAR_GAP : 0)) / 2;
 
-  if (!heading) {
+  if (bar) {
     ctx.fillStyle = layer.accent;
-    const barX = centerX - textWidth / 2 - CALLOUT_BAR_GAP - CALLOUT_BAR_WIDTH;
-    drawRoundedRect(ctx, barX, middle - height / 2, CALLOUT_BAR_WIDTH, height, CALLOUT_BAR_WIDTH / 2);
+    const barX = left - CALLOUT_BAR_GAP - CALLOUT_BAR_WIDTH;
+    drawRoundedRect(ctx, barX, top, CALLOUT_BAR_WIDTH, height, CALLOUT_BAR_WIDTH / 2);
     ctx.fill();
   }
 
   ctx.fillStyle = ON_DARK;
-  ctx.textAlign = 'center';
+  ctx.textAlign = centered ? 'center' : 'left';
   ctx.textBaseline = 'middle';
   lines.forEach((line, i) => {
-    ctx.fillText(line, centerX, middle + (i - (lines.length - 1) / 2) * lineHeight);
+    if (line.text) {
+      ctx.fillText(line.text, centered ? left + textWidth / 2 : left + line.indent, top + (i + 0.5) * lineHeight);
+    }
   });
+
+  if (pages.length > 1) {
+    ctx.font = `500 ${PAGE_FONT_SIZE}px Poppins, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`${page + 1} / ${pages.length}`, FRAME_WIDTH / 2, FRAME_HEIGHT - PAGE_BOTTOM);
+  }
 }
 
-function drawBlockFrame(ctx: Ctx, layer: BlockLayer) {
+function drawBlockFrame(ctx: Ctx, layer: BlockLayer, page: number) {
   ctx.save();
   if (layer.backdrop) {
     ctx.drawImage(layer.backdrop, 0, 0, FRAME_WIDTH, FRAME_HEIGHT);
@@ -527,7 +540,7 @@ function drawBlockFrame(ctx: Ctx, layer: BlockLayer) {
     ctx.fillStyle = BACKDROP;
   }
   ctx.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
-  drawBlockText(ctx, layer);
+  drawBlockText(ctx, layer, page);
   ctx.restore();
 }
 
@@ -571,9 +584,13 @@ function drawCursor(ctx: Ctx, x: number, y: number, scale: number) {
   ctx.restore();
 }
 
-function drawStepFrame(ctx: Ctx, layer: StepLayer, frame: number, device: Size, fps = FPS) {
+function blockPage(ctx: Ctx, layer: BlockLayer, frame: number, span: number): number {
+  return pageAt(blockLayoutOf(ctx, layer)?.pages ?? [], frame / span);
+}
+
+function drawStepFrame(ctx: Ctx, layer: StepLayer, frame: number, span: number, device: Size, fps = FPS) {
   if (layer.kind === 'block') {
-    drawBlockFrame(ctx, layer);
+    drawBlockFrame(ctx, layer, blockPage(ctx, layer, frame, span));
     return;
   }
 
@@ -742,7 +759,7 @@ export function videoChapters(
   numbers = stepNumbers(frames),
 ): VideoChapter[] {
   if (frames.length === 0) return [];
-  const plan = timeline ?? uniformTimeline(frames.length);
+  const plan = timeline ?? silentTimeline(frames);
   const offset = cover ? plan.coverSeconds : 0;
   const spans = stepSpans(plan, frames.length, fps);
   const starts = stepStarts(spans, fps);
@@ -774,7 +791,7 @@ export async function composeGuideFrames(
 ): Promise<void> {
   const frames = steps.filter((step) => isBlock(step) || screenshots.has(step.id));
   const overlap = overlapFrames(fps);
-  const timeline = options.timeline ?? uniformTimeline(frames.length);
+  const timeline = options.timeline ?? silentTimeline(frames);
   const spans = stepSpans(timeline, frames.length, fps);
   const starts = stepStarts(spans, fps);
   const stepTotal = spannedFrames(spans, fps);
@@ -813,6 +830,15 @@ export async function composeGuideFrames(
     return layer;
   };
 
+  const stillFrames = (layer: BlockLayer, local: number, index: number) => {
+    const span = spans[index]!;
+    const end = (starts[index + 1] ?? stepTotal) - starts[index]!;
+    const page = blockPage(ctx, layer, local, span);
+    let next = local + 1;
+    while (next < end && next - local < fps && blockPage(ctx, layer, next, span) === page) next += 1;
+    return next - local;
+  };
+
   const releaseBefore = (index: number) => {
     for (const [key, layer] of loaded) {
       if (key < index) {
@@ -840,7 +866,7 @@ export async function composeGuideFrames(
     }
 
     let index = 0;
-    for (let frame = 0; frame < stepTotal; frame++) {
+    for (let frame = 0; frame < stepTotal; ) {
       abortIfRequested();
 
       while (index + 1 < starts.length && frame >= starts[index + 1]!) index += 1;
@@ -856,16 +882,18 @@ export async function composeGuideFrames(
       ctx.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
 
       if (previous) {
-        drawStepFrame(ctx, previous, frame - starts[outgoing]!, device, fps);
+        drawStepFrame(ctx, previous, frame - starts[outgoing]!, spans[outgoing]!, device, fps);
         ctx.globalAlpha = (local + 1) / overlap;
-        drawStepFrame(ctx, current, local, device, fps);
+        drawStepFrame(ctx, current, local, spans[index]!, device, fps);
         ctx.globalAlpha = 1;
       } else {
-        drawStepFrame(ctx, current, local, device, fps);
+        drawStepFrame(ctx, current, local, spans[index]!, device, fps);
       }
 
-      await sink(offset + frame / fps, 1 / fps);
-      done += 1;
+      const held = !previous && current.kind === 'block' ? stillFrames(current, local, index) : 1;
+      await sink(offset + frame / fps, held / fps);
+      frame += held;
+      done += held;
       onProgress?.(done, total);
     }
 
@@ -957,7 +985,7 @@ async function prepareVoiceover(
       container: picked.container,
       codec: picked.codec,
       clips,
-      timeline: voiceTimeline(frames.length, seconds),
+      timeline: voiceTimeline(frames.length, seconds, COVER_SEGMENT, silentTimeline(frames)),
     },
   };
 }
@@ -1013,7 +1041,7 @@ export async function exportGuideAsVideo(
   const voice = narration.voice;
   const container = voice?.container ?? containers[0];
   const mp4 = container === 'mp4';
-  const timeline = voice?.timeline ?? uniformTimeline(frames.length);
+  const timeline = voice?.timeline ?? silentTimeline(frames);
 
   const canvas = document.createElement('canvas');
   canvas.width = spec.width;

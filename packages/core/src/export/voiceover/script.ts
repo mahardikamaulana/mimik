@@ -2,15 +2,29 @@ import type { Guide, Step } from '@/core/guides/types';
 
 export const COVER_SEGMENT = -1;
 
-export const MAX_SEGMENT_CHARS = 600;
+export const MAX_SEGMENT_CHARS = 1500;
+
+const LIST_MARK = /^[•\-*–]\s+/;
+const ENDS_SENTENCE = /[.!?:;,…。！？：]$/;
 
 export interface VoiceoverSegment {
   index: number;
   text: string;
 }
 
+function spokenLines(value: string): string {
+  const listed = value.split('\n').some((line) => LIST_MARK.test(line.trim()));
+  if (!listed) return value.replace(/\s+/g, ' ').trim();
+  return value
+    .split('\n')
+    .map((line) => line.trim().replace(LIST_MARK, '').replace(/\s+/g, ' '))
+    .filter(Boolean)
+    .map((line) => (ENDS_SENTENCE.test(line) ? line : `${line}.`))
+    .join(' ');
+}
+
 export function narrationText(value: string | undefined): string {
-  const text = (value ?? '').replace(/\s+/g, ' ').trim();
+  const text = spokenLines(value ?? '');
   if (text.length <= MAX_SEGMENT_CHARS) return text;
   const cut = text.slice(0, MAX_SEGMENT_CHARS);
   const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf(', '), cut.lastIndexOf(' '));

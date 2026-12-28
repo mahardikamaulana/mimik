@@ -35,6 +35,7 @@ import {
   FRAME_HEIGHT,
   FRAME_WIDTH,
   RESOLUTION_SPECS,
+  silentTimeline,
   uniformTimeline,
   voiceTimeline,
 } from '@/core/export/video-support';
@@ -428,6 +429,16 @@ describe('stepKind', () => {
 
   it('marks navigation, which has no target to point at', () => {
     expect(stepKind(step({ action: 'navigate' }))).toBe('navigate');
+  });
+
+  it('stays on a long note until it can be read, with or without a voice', () => {
+    const note = step({ blockType: 'callout', description: 'word '.repeat(120) });
+    const frames = [step({}), note, step({})];
+    const [first, second] = videoChapters(frames, false);
+    expect(first!.end - first!.start).toBeLessThan(6);
+    expect(second!.end - second!.start).toBeGreaterThan(30);
+    const silent = silentTimeline(frames);
+    expect(voiceTimeline(3, new Map([[1, 4]]), -1, silent).stepSeconds[1]).toBe(silent.stepSeconds[1]);
   });
 
   it('treats an authored block as a note rather than an action', () => {

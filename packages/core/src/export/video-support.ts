@@ -1,4 +1,5 @@
 import type { VideoResolution } from '@/core/export/options';
+import type { Step } from '@/core/guides/types';
 
 export const FRAME_WIDTH = 1280;
 export const FRAME_HEIGHT = 720;
@@ -27,6 +28,18 @@ export function uniformTimeline(stepCount: number): VideoTimeline {
   return { coverSeconds: COVER_SECONDS, stepSeconds: Array.from({ length: stepCount }, () => STEP_SECONDS) };
 }
 
+const READING_CHARS_PER_SEC = 20;
+const READING_LEAD_SEC = 1.5;
+
+export function readingSeconds(step: Step): number {
+  if (step.blockType === undefined) return STEP_SECONDS;
+  return Math.max(STEP_SECONDS, READING_LEAD_SEC + step.description.trim().length / READING_CHARS_PER_SEC);
+}
+
+export function silentTimeline(frames: Step[]): VideoTimeline {
+  return { coverSeconds: COVER_SECONDS, stepSeconds: frames.map(readingSeconds) };
+}
+
 export function narratedSeconds(clipSeconds: number): number {
   return VOICE_LEAD_SEC + clipSeconds + VOICE_TAIL_SEC;
 }
@@ -41,13 +54,19 @@ export function videoSeconds(stepCount: number, cover: boolean, timeline?: Video
   return held - (stepCount - 1) * TRANSITION_SECONDS + cards;
 }
 
-export function voiceTimeline(stepCount: number, clipSeconds: Map<number, number>, coverIndex = -1): VideoTimeline {
+export function voiceTimeline(
+  stepCount: number,
+  clipSeconds: Map<number, number>,
+  coverIndex = -1,
+  silent?: VideoTimeline,
+): VideoTimeline {
   const cover = clipSeconds.get(coverIndex);
   return {
     coverSeconds: cover === undefined ? COVER_SECONDS : Math.max(COVER_SECONDS, narratedSeconds(cover)),
     stepSeconds: Array.from({ length: stepCount }, (_, index) => {
       const clip = clipSeconds.get(index);
-      return clip === undefined ? STEP_SECONDS : Math.max(STEP_SECONDS, narratedSeconds(clip));
+      const shown = silent?.stepSeconds[index] ?? STEP_SECONDS;
+      return clip === undefined ? shown : Math.max(shown, narratedSeconds(clip));
     }),
   };
 }

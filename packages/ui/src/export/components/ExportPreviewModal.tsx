@@ -11,7 +11,7 @@ import {
 } from '@mimik/core/export/options';
 import { paginatePreview } from '@mimik/core/export/preview';
 import type { VoiceoverSkip } from '@mimik/core/export/video-export';
-import { STEP_SECONDS } from '@mimik/core/export/video-support';
+import { readingSeconds } from '@mimik/core/export/video-support';
 import { actionSteps } from '@mimik/core/guides/blocks';
 import type { Guide, Screenshot, Step } from '@mimik/core/guides/types';
 import { FileCode, FileDown, FileImage, FileText, Loader2, Package, TriangleAlert, Video, Volume2 } from 'lucide-react';
@@ -375,7 +375,7 @@ export function ExportPreviewModal({ open, onOpenChange, guide, steps, screensho
                       <div className="text-[12px] font-semibold text-foreground">
                         {i18n.t('exportPreview.videoReady', [
                           String(countedSteps),
-                          String(Math.round((countedSteps * STEP_SECONDS) / 60)),
+                          String(Math.round(steps.reduce((total, step) => total + readingSeconds(step), 0) / 60)),
                         ])}
                       </div>
                       <div className="text-[11px] text-muted-foreground leading-snug">

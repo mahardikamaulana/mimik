@@ -3,8 +3,8 @@ import { type ExportOptions, GIF_SPECS, type GifSpec, loadExportOptions } from '
 import { isBlock } from '@/core/guides/blocks';
 import type { Guide, Screenshot, Step } from '@/core/guides/types';
 import { logger } from '@/core/logger';
-import { composeGuideFrames, totalStepFrames } from './video-export';
-import { FRAME_HEIGHT, FRAME_WIDTH } from './video-support';
+import { composeGuideFrames, spannedFrames, stepSpans } from './video-export';
+import { FRAME_HEIGHT, FRAME_WIDTH, silentTimeline } from './video-support';
 
 const GIF_MAX_COLORS = 128;
 const GIF_MIN_DELAY_MS = 20;
@@ -28,7 +28,8 @@ export function gifDelayMs(durationSec: number): number {
 
 function gifFrameCount(steps: Step[], screenshots: Map<string, Screenshot>, cover: boolean, spec: GifSpec): number {
   const frames = steps.filter((step) => isBlock(step) || screenshots.has(step.id));
-  return frames.length === 0 ? 0 : totalStepFrames(frames.length, spec.fps) + (cover ? 2 : 0);
+  if (frames.length === 0) return 0;
+  return spannedFrames(stepSpans(silentTimeline(frames), frames.length, spec.fps), spec.fps) + (cover ? 2 : 0);
 }
 
 function yieldToEventLoop(): Promise<void> {

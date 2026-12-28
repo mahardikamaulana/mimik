@@ -55,7 +55,9 @@ export function StepList({
               {i + 1}
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-[11.5px] leading-snug text-foreground">{chapter.title}</span>
+              <span className="line-clamp-4 whitespace-pre-line text-[11.5px] leading-snug text-foreground">
+                {chapter.title}
+              </span>
               <span className="flex items-center gap-1.5">
                 <StepKindBadge kind={chapter.kind} />
                 {narrated && chapter.spoken && <SpokenMark talking={playing && i === index} />}

@@ -13,13 +13,19 @@ describe('narrationText', () => {
     expect(narrationText('  Click   the\n Save  button ')).toBe('Click the Save button');
   });
 
+  it('reads a list as sentences, without its bullets', () => {
+    expect(narrationText('Harga\n• Sales Price: harga jual\n\n• Cost: nilai pokok.')).toBe(
+      'Harga. Sales Price: harga jual. Cost: nilai pokok.',
+    );
+  });
+
   it('is empty for a step nobody described', () => {
     expect(narrationText(undefined)).toBe('');
     expect(narrationText('   ')).toBe('');
   });
 
   it('truncates a runaway description at a sentence break so the clip stays bounded', () => {
-    const text = `${'Open the settings panel. '.repeat(40)}end`;
+    const text = `${'Open the settings panel. '.repeat(100)}end`;
     const spoken = narrationText(text);
     expect(spoken.length).toBeLessThanOrEqual(MAX_SEGMENT_CHARS);
     expect(spoken.endsWith('.')).toBe(true);
