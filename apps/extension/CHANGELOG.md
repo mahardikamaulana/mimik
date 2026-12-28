@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0.3](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.2...v1.9.0.3) (2026-12-29)
+
+### Features
+
+* Assistants can put red boxes with a label on the values that matter, and you can edit them like any other mark
+* Assistant access works on Windows
+
 ## [1.9.0.2](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.1...v1.9.0.2) (2026-12-28)
 
 ### Features
