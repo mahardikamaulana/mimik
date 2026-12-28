@@ -14,7 +14,9 @@ export function callMimik(
   timeoutMs = REPLY_TIMEOUT_MS,
 ): Promise<{ result: unknown; image?: McpImage }> {
   return new Promise((resolve, reject) => {
-    const socket = connect(socketPath());
+    const path = socketPath();
+    if (!path) return reject(new Error(NOT_CONNECTED));
+    const socket = connect(path);
     const fail = (message: string) => {
       socket.destroy();
       reject(new Error(message));

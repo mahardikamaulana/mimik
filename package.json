@@ -88,6 +88,9 @@
       "apps/mcp": {
         "project": [
           "src/**/*.ts"
+        ],
+        "ignoreBinaries": [
+          "reg"
         ]
       },
       "packages/core": {

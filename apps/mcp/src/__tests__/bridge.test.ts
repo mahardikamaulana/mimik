@@ -9,6 +9,8 @@ import { runHost } from '../host';
 import { install } from '../install';
 import { encodeFrame, frameReader } from '../native-frames';
 
+vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
+
 let home: string;
 const open: { end: () => Promise<void> }[] = [];
 
@@ -94,10 +96,19 @@ describe('the bridge between an assistant and the browser', () => {
     await expect(callMimik('get_status', {})).rejects.toThrow('Assistant access');
   });
 
-  it('keeps the socket private to the user', async () => {
+  it.skipIf(process.platform === 'win32')('keeps the socket private to the user', async () => {
     await ready(startHost());
     expect(statSync(join(home, 'mcp.sock')).mode & 0o077).toBe(0);
     expect(statSync(home).mode & 0o077).toBe(0);
+  });
+
+  it('connects again after the browser was closed and reopened', async () => {
+    const first = startHost(({ id }) => ({ id, result: 'first' }));
+    await ready(first);
+    await first.end();
+    await expect(callMimik('get_status', {})).rejects.toThrow('Assistant access');
+    await ready(startHost(({ id }) => ({ id, result: 'second' })));
+    expect(await callMimik('get_status', {})).toMatchObject({ result: 'second' });
   });
 
   it('leaves the first browser connected and tells the second it is busy', async () => {

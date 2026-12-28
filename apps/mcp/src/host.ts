@@ -1,9 +1,9 @@
-import { chmodSync, mkdirSync, rmSync } from 'node:fs';
+import { chmodSync, mkdirSync } from 'node:fs';
 import { connect, createServer, type Socket } from 'node:net';
 import type { Readable, Writable } from 'node:stream';
 import type { McpHostNotice, McpReply, McpRequest } from '@mimik/core/mcp/bridge';
 import { encodeFrame, frameReader } from './native-frames';
-import { mimikHome, socketPath } from './paths';
+import { claimSocketPath, mimikHome, publishSocketPath, releaseSocketPath, socketPath } from './paths';
 import { onSocketLine } from './socket-lines';
 
 const TAKEOVER_ATTEMPTS = 6;
@@ -20,16 +20,16 @@ function isServed(path: string): Promise<boolean> {
   });
 }
 
-async function waitForTurn(path: string): Promise<boolean> {
+async function waitForTurn(): Promise<boolean> {
   for (let attempt = 0; attempt < TAKEOVER_ATTEMPTS; attempt++) {
-    if (!(await isServed(path))) return true;
+    const path = socketPath();
+    if (!path || !(await isServed(path))) return true;
     await new Promise((resolve) => setTimeout(resolve, TAKEOVER_DELAY_MS));
   }
   return false;
 }
 
 export async function runHost(browserIn: Readable, browserOut: Writable): Promise<void> {
-  const path = socketPath();
   const send = (message: McpRequest | McpHostNotice) => browserOut.write(encodeFrame(message));
   const waiting = new Map<number, { socket: Socket; id: number }>();
   let nextId = 1;
@@ -47,11 +47,11 @@ export async function runHost(browserIn: Readable, browserOut: Writable): Promis
 
   mkdirSync(mimikHome(), { recursive: true, mode: 0o700 });
   chmodSync(mimikHome(), 0o700);
-  if (!(await waitForTurn(path))) {
+  if (!(await waitForTurn())) {
     send({ type: 'busy' });
     return;
   }
-  rmSync(path, { force: true });
+  const path = claimSocketPath();
 
   const server = createServer((socket) => {
     socket.on('error', () => socket.destroy());
@@ -69,11 +69,12 @@ export async function runHost(browserIn: Readable, browserOut: Writable): Promis
     server.once('error', reject);
     server.listen(path, resolve);
   });
-  chmodSync(path, 0o600);
+  if (process.platform !== 'win32') chmodSync(path, 0o600);
+  publishSocketPath(path);
   send({ type: 'ready' });
 
   await closed;
   for (const { socket } of waiting.values()) socket.destroy();
   server.close();
-  rmSync(path, { force: true });
+  releaseSocketPath(path);
 }
