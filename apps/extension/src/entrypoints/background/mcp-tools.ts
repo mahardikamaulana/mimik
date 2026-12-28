@@ -5,6 +5,7 @@ import { cancelSession, getSession } from '@/core/guideme/session';
 import { stepNumbers } from '@/core/guides/blocks';
 import {
   clearStepAiPending,
+  copySteps,
   createSnapshot,
   deleteStep,
   getGuide,
@@ -234,6 +235,17 @@ export function createMcpTools(actions: McpActions): McpTools {
       const { steps } = beforeStepId ? await requireStep(guideId, beforeStepId) : await requireGuide(guideId);
       const at = beforeStepId ? steps.findIndex(({ id }) => id === beforeStepId) : steps.length;
       return { result: { stepId: await insertBlock(guideId, at, type, text) } };
+    },
+
+    copy_steps: async ({ guideId, stepIds, title }) => {
+      const { steps } = await requireGuide(guideId);
+      const known = new Set(steps.map(({ id }) => id));
+      const missing = stepIds.filter((id) => !known.has(id));
+      if (missing.length > 0) throw new Error(`Guide ${guideId} has no step with id ${missing.join(', ')}.`);
+      const copied = await copySteps(guideId, stepIds, null);
+      if (!copied) throw new Error('The steps could not be copied.');
+      await updateGuideTitle(copied.guideId, title);
+      return { result: { guideId: copied.guideId, title, steps: copied.stepIds.length } };
     },
 
     delete_step: async ({ guideId, stepId }) => {

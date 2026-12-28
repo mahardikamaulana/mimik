@@ -98,6 +98,16 @@ export const MCP_TOOLS = {
       beforeStepId: z.string().optional().describe('Put it before this step. Leave out to add it at the end.'),
     }),
   },
+  copy_steps: {
+    description:
+      'Copy some steps and notes of a guide, with their screenshots, into a new guide. The original stays as it is. Use it to split a long guide into short ones.',
+    access: 'write',
+    input: z.object({
+      guideId,
+      stepIds: z.array(z.string()).min(1).describe('Ids of the steps, headings and callouts to copy, from get_guide'),
+      title: z.string().trim().min(1).describe('Title of the new guide'),
+    }),
+  },
   delete_step: {
     description:
       "Delete a step. The guide is saved to its version history first, so it can be restored in Mimik's app.",

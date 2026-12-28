@@ -84,6 +84,17 @@ describe('MCP tools', () => {
     ]);
   });
 
+  it('splits chosen steps into a new guide and leaves the original whole', async () => {
+    const ids = [1, 2, 3].map((n) => `${guideId}-${n}`);
+    for (const [index, id] of ids.entries()) await createStep(step(id, index));
+    const { result } = await tools.copy_steps({ guideId, stepIds: [ids[2]!, ids[0]!], title: 'Part one' });
+    const copy = await getGuide((result as { guideId: string }).guideId);
+    expect(copy?.guide.title).toBe('Part one');
+    expect(copy?.steps.map(({ description }) => description)).toEqual([`Step ${ids[0]}`, `Step ${ids[2]}`]);
+    expect((await getGuide(guideId))?.steps).toHaveLength(3);
+    await expect(tools.copy_steps({ guideId, stepIds: ['nope'], title: 'x' })).rejects.toThrow('no step');
+  });
+
   it('does not edit a step through another guide, or a guide in the trash', async () => {
     await createStep(step(`${guideId}-1`, 0));
     const other = crypto.randomUUID();
