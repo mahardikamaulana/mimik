@@ -103,6 +103,15 @@ recording:
   minutesAgo: "$1分前"
 
 settings:
+  mcp: "アシスタントのアクセス"
+  mcpHint: "このコンピューターの AI アシスタントが MCP で Mimik を使えるようにします。"
+  mcpAllow: "アシスタントによる Mimik の操作を許可"
+  mcpAllowHint: "ガイドとスクリーンショットの閲覧と編集、記録の開始と停止ができます。読み取った内容は接続したアシスタントに送られます。"
+  mcpReady: "準備完了。このコンピューターのアシスタントが接続できます。"
+  mcpUnavailable: "補助プログラムが動作していません。Mimik のソースフォルダーで一度インストールしてください："
+  mcpBusy: "別のブラウザーまたはプロファイルがすでに接続しています。先にそちらでオフにしてください。"
+  mcpRestart: "あと一歩です。Mimik を再起動してください。開いている Mimik のタブは閉じるため、先に記録を終了してください。"
+  mcpRestartAction: "Mimik を再起動"
   cardKeyboard: "入力とキー"
   cardKeyboardHint: "キーボード操作のうち、ガイドに追加する内容です。"
   shortcutsHint: "閲覧中のどのページでも使えます。"

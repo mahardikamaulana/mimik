@@ -103,6 +103,15 @@ recording:
   minutesAgo: "vor $1 Min."
 
 settings:
+  mcp: "Assistentenzugriff"
+  mcpHint: "Lass einen KI-Assistenten auf diesem Computer Mimik über MCP nutzen."
+  mcpAllow: "Assistenten dürfen Mimik steuern"
+  mcpAllowHint: "Sie können deine Anleitungen und Screenshots lesen und bearbeiten sowie Aufnahmen starten und stoppen. Was sie lesen, geht an den Assistenten, den du verbindest."
+  mcpReady: "Bereit. Assistenten auf diesem Computer können sich verbinden."
+  mcpUnavailable: "Das Hilfsprogramm läuft nicht. Installiere es einmal aus dem Mimik-Quellordner:"
+  mcpBusy: "Ein anderer Browser oder ein anderes Profil ist bereits verbunden. Schalte es dort zuerst aus."
+  mcpRestart: "Noch ein Schritt: Starte Mimik neu. Dabei schließen sich die offenen Mimik-Tabs. Beende vorher laufende Aufnahmen."
+  mcpRestartAction: "Mimik neu starten"
   cardKeyboard: "Tippen und Tasten"
   cardKeyboardHint: "Was deine Tastatur zu einer Anleitung beiträgt."
   shortcutsHint: "Funktionieren auf jeder Seite, die du besuchst."

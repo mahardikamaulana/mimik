@@ -30,8 +30,11 @@ import { openPromptsEditor } from '@/ui/shared/lib/open-prompts-editor';
 import { requestMicrophoneAccess } from '@/ui/shared/lib/request-microphone-access';
 import { SETTINGS_SECTIONS, type SettingsSection, settingsSection } from '@/ui/shared/lib/settings-section';
 import { validateApiKey } from '@/ui/shared/lib/validate-api-key';
+import { McpCard } from '@/ui/shared/McpCard';
 import { SettingsFooter } from '@/ui/shared/SettingsFooter';
 import { ShortcutsCard } from '@/ui/shared/ShortcutsCard';
+
+const MCP_SUPPORTED = import.meta.env.BROWSER !== 'firefox';
 
 interface SettingsViewProps {
   onBack?: () => void;
@@ -174,6 +177,7 @@ export function SettingsView({ onBack, onHome, layout = 'column' }: SettingsView
     ),
     shortcuts: <ShortcutsCard />,
     'api-keys': <ApiKeysSettings state={keys} validate={validateApiKey} title={i18n.t('settings.apiKeys')} />,
+    mcp: <McpCard />,
     appearance: (
       <>
         <AppearanceSettings />
@@ -237,7 +241,7 @@ export function SettingsView({ onBack, onHome, layout = 'column' }: SettingsView
             <h1 className="text-[22px] font-bold text-foreground">{i18n.t('settings.title')}</h1>
             {savedBadge}
           </div>
-          {SETTINGS_SECTIONS.map(({ id, label, Icon }) => (
+          {SETTINGS_SECTIONS.filter(({ id }) => id !== 'mcp' || MCP_SUPPORTED).map(({ id, label, Icon }) => (
             <button
               key={id}
               type="button"
@@ -283,6 +287,7 @@ export function SettingsView({ onBack, onHome, layout = 'column' }: SettingsView
         {sections['smart-blur']}
         {sections.keyboard}
         {sections.shortcuts}
+        {MCP_SUPPORTED && sections.mcp}
         {sections.appearance}
         <SettingsFooter />
       </div>

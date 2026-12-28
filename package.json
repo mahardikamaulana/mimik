@@ -15,7 +15,8 @@
     "dev:desktop": "pnpm --filter @mimik/desktop dev",
     "build:desktop": "pnpm --filter @mimik/desktop build",
     "pack:desktop": "pnpm --filter @mimik/desktop run pack",
-    "typecheck": "pnpm --filter mimik typecheck && pnpm --filter @mimik/desktop typecheck",
+    "mcp:install": "pnpm --filter @mimik/mcp build && node apps/mcp/dist/mimik-mcp.cjs install",
+    "typecheck": "pnpm --filter mimik typecheck && pnpm --filter @mimik/desktop typecheck && pnpm --filter @mimik/mcp typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
@@ -84,6 +85,11 @@
           "tailwindcss"
         ]
       },
+      "apps/mcp": {
+        "project": [
+          "src/**/*.ts"
+        ]
+      },
       "packages/core": {
         "includeEntryExports": true,
         "project": [
@@ -113,6 +119,7 @@
     "path": [
       "apps/extension/src",
       "apps/desktop/src",
+      "apps/mcp/src",
       "packages/core/src",
       "packages/ui/src"
     ],

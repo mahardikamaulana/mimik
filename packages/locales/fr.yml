@@ -103,6 +103,15 @@ recording:
   minutesAgo: "Il y a $1 min"
 
 settings:
+  mcp: "Accès des assistants"
+  mcpHint: "Laissez un assistant IA de cet ordinateur utiliser Mimik via MCP."
+  mcpAllow: "Autoriser les assistants à contrôler Mimik"
+  mcpAllowHint: "Ils peuvent lire et modifier vos guides et captures, et démarrer ou arrêter des enregistrements. Ce qu'ils lisent est transmis à l'assistant que vous connectez."
+  mcpReady: "Prêt. Les assistants de cet ordinateur peuvent se connecter."
+  mcpUnavailable: "Le programme auxiliaire n'est pas lancé. Installez-le une fois depuis le dossier source de Mimik :"
+  mcpBusy: "Un autre navigateur ou profil est déjà connecté. Désactivez-le d'abord là-bas."
+  mcpRestart: "Encore une étape : redémarrez Mimik. Ses onglets ouverts seront fermés ; terminez d'abord tout enregistrement."
+  mcpRestartAction: "Redémarrer Mimik"
   cardKeyboard: "Saisie et touches"
   cardKeyboardHint: "Ce que votre clavier ajoute à un guide."
   shortcutsHint: "Fonctionnent sur toutes les pages que vous visitez."

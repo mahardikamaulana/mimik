@@ -1,0 +1,264 @@
+import { isRecordableUrl } from '@/capture/recordable-tabs';
+import { isLive } from '@/core/capture/is-live';
+import { cancelSession, getSession } from '@/core/guideme/session';
+import { stepNumbers } from '@/core/guides/blocks';
+import {
+  createSnapshot,
+  deleteStep,
+  getGuide,
+  getGuides,
+  getTrashedGuides,
+  insertBlock,
+  restoreGuide,
+  softDeleteGuide,
+  toggleStar,
+  updateGuideDescription,
+  updateGuideTitle,
+  updateStepDescription,
+} from '@/core/guides/service';
+import type { Guide } from '@/core/guides/types';
+import type { McpImage } from '@/core/mcp/bridge';
+import type { McpInput, McpToolName } from '@/core/mcp/tools';
+import { renderScreenshot } from '@/core/screenshot/render';
+import { createTab } from '@/lib/browser-api/create-tab';
+import { focusWindow } from '@/lib/browser-api/focus-window';
+import { getActiveTab } from '@/lib/browser-api/get-active-tab';
+import { getTab } from '@/lib/browser-api/get-tab';
+import { localStorage } from '@/lib/browser-api/local-storage';
+import { updateTab } from '@/lib/browser-api/update-tab';
+import { openGuideInFullview } from '@/lib/open-guide-in-fullview';
+import { getStateUpdate, waitUntilReady } from './actor';
+import { blobToDataUrl } from './blob-to-data-url';
+import { whenGuideNamed } from './guide-meta';
+
+export interface McpAnswer {
+  result: unknown;
+  image?: McpImage;
+}
+
+export type McpTools = { [N in McpToolName]: (args: McpInput<N>) => Promise<McpAnswer> };
+
+interface McpActions {
+  startRecording: (data: { url: string }) => Promise<{ guideId: string }>;
+  stopRecording: () => Promise<{ guideId?: string }>;
+  discardRecording: () => Promise<{ discarded: boolean }>;
+  pauseRecording: () => Promise<boolean>;
+  resumeRecording: () => Promise<boolean>;
+  captureNow: () => Promise<boolean>;
+  startGuideMe: (guideId: string) => Promise<{ started: boolean; error?: string }>;
+}
+
+async function requireGuide(guideId: string, { trashed = false } = {}) {
+  const found = await getGuide(guideId);
+  if (!found || found.guide.staging) throw new Error(`There is no guide with id ${guideId}.`);
+  if (!trashed && found.guide.deletedAt != null)
+    throw new Error('This guide is in the trash. Use restore_guide first.');
+  return found;
+}
+
+async function requireStep(guideId: string, stepId: string) {
+  const found = await requireGuide(guideId);
+  const step = found.steps.find(({ id }) => id === stepId);
+  if (!step) throw new Error(`Guide ${guideId} has no step with id ${stepId}.`);
+  return { ...found, step };
+}
+
+async function requireLive(live: boolean) {
+  await waitUntilReady();
+  const { state } = getStateUpdate();
+  if (isLive(state) !== live) throw new Error(live ? 'Mimik is not recording.' : 'Mimik is already recording.');
+}
+
+async function bringToFront(tabId: number) {
+  const tab = await getTab(tabId).catch(() => undefined);
+  if (!tab) throw new Error(`There is no tab with id ${tabId}.`);
+  await updateTab(tabId, { active: true });
+  await focusWindow(tab.windowId);
+  return tab;
+}
+
+async function tabInFront(tabId?: number) {
+  const tab = tabId === undefined ? await getActiveTab() : await bringToFront(tabId);
+  const url = tab?.url || tab?.pendingUrl;
+  if (!tab || !url || !isRecordableUrl(url)) {
+    throw new Error('Mimik cannot work on this tab. Use an http or https page.');
+  }
+  return { ...tab, url };
+}
+
+function summary({ id, title, description, starred, stepIds, createdAt, updatedAt }: Guide) {
+  return {
+    id,
+    title,
+    description,
+    starred,
+    steps: stepIds.length,
+    createdAt: new Date(createdAt).toISOString(),
+    updatedAt: new Date(updatedAt).toISOString(),
+  };
+}
+
+export function createMcpTools(actions: McpActions): McpTools {
+  return {
+    get_status: async () => {
+      await waitUntilReady();
+      const { state, stepCount, currentGuideId } = getStateUpdate();
+      const [tab, session, { guideMeBlocked }] = await Promise.all([
+        getActiveTab(),
+        getSession(),
+        localStorage.get(['guideMeBlocked']),
+      ]);
+      return {
+        result: {
+          recording: isLive(state) ? { state, guideId: currentGuideId, steps: stepCount } : null,
+          tabInFront: tab && { id: tab.id, title: tab.title, url: tab.url },
+          guideMe: session?.active
+            ? {
+                guideId: session.guideId,
+                step: session.activeStepIndex + 1,
+                totalSteps: session.totalSteps,
+                needsHelp: guideMeBlocked != null,
+              }
+            : null,
+        },
+      };
+    },
+
+    list_guides: async ({ query, trashed, limit }) => {
+      const wanted = query?.trim().toLocaleLowerCase();
+      const all = await (trashed ? getTrashedGuides() : getGuides());
+      const found = wanted
+        ? all.filter(({ title, description }) => `${title}\n${description ?? ''}`.toLocaleLowerCase().includes(wanted))
+        : all;
+      return { result: { total: found.length, guides: found.slice(0, limit).map(summary) } };
+    },
+
+    get_guide: async ({ guideId }) => {
+      const { guide, steps, screenshots } = await requireGuide(guideId, { trashed: true });
+      const numbers = stepNumbers(steps);
+      return {
+        result: {
+          ...summary(guide),
+          trashed: guide.deletedAt != null,
+          steps: steps.map((step) => ({
+            id: step.id,
+            number: numbers.get(step.id),
+            type: step.blockType ?? 'step',
+            action: step.blockType ? undefined : step.action,
+            description: step.description,
+            url: step.url || undefined,
+            hasScreenshot: step.blockType ? undefined : screenshots.has(step.id),
+          })),
+        },
+      };
+    },
+
+    get_step_screenshot: async ({ guideId, stepId }) => {
+      const { step, screenshots } = await requireStep(guideId, stepId);
+      const screenshot = screenshots.get(stepId);
+      if (!screenshot) throw new Error('This step has no screenshot.');
+      const rendered = await renderScreenshot(screenshot);
+      const data = (await blobToDataUrl(rendered)).split(',')[1]!;
+      return { result: { stepId, description: step.description }, image: { data, mimeType: rendered.type } };
+    },
+
+    open_guide: async ({ guideId }) => {
+      await requireGuide(guideId);
+      await openGuideInFullview(guideId);
+      return { result: { opened: true } };
+    },
+
+    start_recording: async ({ tabId, url }) => {
+      await requireLive(false);
+      if (url && tabId !== undefined) throw new Error('Give url or tabId, not both.');
+      if (url && !isRecordableUrl(url)) throw new Error('Mimik cannot record this page. Use an http or https page.');
+      const tab = url ? { ...(await createTab({ url, active: true })), url } : await tabInFront(tabId);
+      const { guideId } = await actions.startRecording({ url: tab.url });
+      return { result: { guideId, tabId: tab.id, url: tab.url } };
+    },
+
+    pause_recording: async () => {
+      await requireLive(true);
+      return { result: { paused: await actions.pauseRecording() } };
+    },
+
+    resume_recording: async () => {
+      await requireLive(true);
+      return { result: { resumed: await actions.resumeRecording() } };
+    },
+
+    capture_screen: async () => {
+      if (!(await actions.captureNow())) throw new Error('Mimik is not recording.');
+      return { result: { capturing: true } };
+    },
+
+    stop_recording: async () => {
+      await requireLive(true);
+      const { guideId } = await actions.stopRecording();
+      const saved = guideId ? await getGuide(guideId) : null;
+      return { result: { guideId, steps: saved?.steps.length ?? 0 } };
+    },
+
+    discard_recording: async () => {
+      await requireLive(true);
+      return { result: await actions.discardRecording() };
+    },
+
+    update_guide: async ({ guideId, title, description, starred }) => {
+      const { guide } = await requireGuide(guideId);
+      await whenGuideNamed(guideId);
+      if (title !== undefined) await updateGuideTitle(guideId, title);
+      if (description !== undefined) await updateGuideDescription(guideId, description);
+      if (starred !== undefined && starred !== guide.starred) await toggleStar(guideId);
+      return { result: summary((await requireGuide(guideId)).guide) };
+    },
+
+    update_step: async ({ guideId, stepId, description }) => {
+      await requireStep(guideId, stepId);
+      await updateStepDescription(stepId, description, 'manual');
+      return { result: { stepId, description } };
+    },
+
+    add_block: async ({ guideId, type, text, beforeStepId }) => {
+      const { steps } = beforeStepId ? await requireStep(guideId, beforeStepId) : await requireGuide(guideId);
+      const at = beforeStepId ? steps.findIndex(({ id }) => id === beforeStepId) : steps.length;
+      return { result: { stepId: await insertBlock(guideId, at, type, text) } };
+    },
+
+    delete_step: async ({ guideId, stepId }) => {
+      await requireStep(guideId, stepId);
+      await createSnapshot(guideId);
+      await deleteStep(guideId, stepId);
+      return { result: { deleted: true } };
+    },
+
+    trash_guide: async ({ guideId }) => {
+      await requireGuide(guideId);
+      await waitUntilReady();
+      const { state, currentGuideId } = getStateUpdate();
+      if (isLive(state) && currentGuideId === guideId) throw new Error('This guide is being recorded.');
+      await softDeleteGuide(guideId);
+      return { result: { trashed: true } };
+    },
+
+    restore_guide: async ({ guideId }) => {
+      await requireGuide(guideId, { trashed: true });
+      await restoreGuide(guideId);
+      return { result: { restored: true } };
+    },
+
+    start_guide_me: async ({ guideId, tabId }) => {
+      await requireLive(false);
+      await requireGuide(guideId);
+      await tabInFront(tabId);
+      const { started, error } = await actions.startGuideMe(guideId);
+      if (!started) throw new Error(error ?? 'Guide Me could not start.');
+      return { result: { started } };
+    },
+
+    stop_guide_me: async () => {
+      await cancelSession();
+      return { result: { stopped: true } };
+    },
+  };
+}

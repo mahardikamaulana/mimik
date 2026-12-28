@@ -103,6 +103,15 @@ recording:
   minutesAgo: "$1 分鐘前"
 
 settings:
+  mcp: "助理存取"
+  mcpHint: "允許這部電腦上的 AI 助理透過 MCP 使用 Mimik。"
+  mcpAllow: "允許助理控制 Mimik"
+  mcpAllowHint: "它們可以讀取和編輯你的指南與螢幕截圖，並開始或停止錄製。讀取的內容會傳送給你連接的助理。"
+  mcpReady: "已就緒。這部電腦上的助理可以連線。"
+  mcpUnavailable: "輔助程式未執行。請在 Mimik 原始碼資料夾中安裝一次："
+  mcpBusy: "另一個瀏覽器或設定檔已連線。請先在那裡關閉。"
+  mcpRestart: "還差一步：重新啟動 Mimik。它開啟的分頁會關閉，請先完成進行中的錄製。"
+  mcpRestartAction: "重新啟動 Mimik"
   cardKeyboard: "輸入與按鍵"
   cardKeyboardHint: "鍵盤操作會在指南中加入哪些內容。"
   shortcutsHint: "在你瀏覽的任何頁面上都能使用。"

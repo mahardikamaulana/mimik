@@ -41,6 +41,7 @@ Click record, do the thing, get a polished guide with annotated screenshots. Nar
   - [🔊 Video voice-over (optional)](#-video-voice-over-optional)
   - [📤 Multi-format export](#-multi-format-export)
   - [📦 Share a guide](#-share-a-guide)
+- [🤖 Assistant access (MCP)](#-assistant-access-mcp)
 - [🔐 Privacy & storage](#-privacy--storage)
 - [🤝 Contributing](#-contributing)
 - [⭐ Star History](#-star-history)
@@ -276,11 +277,29 @@ library. You'll see what the sender removed before anything is added.
 
 </div>
 
+## 🤖 Assistant access (MCP)
+
+An AI assistant on your computer can use Mimik over [MCP](https://modelcontextprotocol.io): record a guide while it works in a tab, read and edit guides, look at screenshots, and start Guide Me. It works in Chromium browsers on macOS and Linux, and is off by default.
+
+1. In Mimik's settings, open **Assistant access** and turn it on.
+2. In the Mimik source folder, run the command shown there: `pnpm mcp:install <extension id>`.
+3. Add the MCP settings it prints to your assistant.
+
+Keep the tab being recorded in front, because screenshots show the visible tab. Everything travels through a private local socket; no network port is opened. To remove the helper, run `node ~/.mimik/mimik-mcp.cjs uninstall`.
+
+<div align="right">
+
+[![Back to top][back-to-top]](#readme-top)
+
+</div>
+
 ## 🔐 Privacy & storage
 
 Guides, steps, and screenshots live on your device. There's no backend, no account, no telemetry. Your API keys (if you bring one) never leave your machine — they're stored locally and used to call the provider you chose directly.
 
 If you are masking personal data before sharing a guide, read [what Smart blur does not cover](#-smart-blur) first — it cannot reach iframes, shadow DOM, or text drawn into images.
+
+If you turn on [assistant access](#-assistant-access-mcp), the assistant you connect can read your guides and screenshots, and handles them under its own terms. It is off by default.
 
 Two things do leave your machine, both documented in the [privacy policy](https://mimik.westpoint.io/privacy/): site icons are fetched from Google's favicon service, which sends that site's domain, and the optional AI, voice narration and video voice-over features send text or audio to the provider you configured — voice-over sends each step's text at export time, and only when you turn it on.
 

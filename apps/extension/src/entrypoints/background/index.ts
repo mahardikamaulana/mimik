@@ -46,6 +46,8 @@ import { cardFeed } from './card-feed';
 import { syncCardPopup } from './card-popup';
 import { handleRepairStep, startPicking } from './guide-me-repair';
 import { generateGuideMetaOnStop } from './guide-meta';
+import { startMcpBridge } from './mcp-bridge';
+import { createMcpTools } from './mcp-tools';
 import { registerNavigationListeners } from './navigation';
 import { pauseCapture, resumeFromPause, whenPauseSettled } from './pause';
 import { registerShortcuts } from './shortcuts';
@@ -125,10 +127,51 @@ async function stopRecording() {
   }
 
   if (guideId) {
-    narrationStopped.then(() => generateGuideMetaOnStop(guideId)).catch(() => {});
+    generateGuideMetaOnStop(guideId, narrationStopped).catch(() => {});
   }
 
   return { success: true, guideId: guideId ?? undefined, inserted: false };
+}
+
+async function discardRecording() {
+  await waitUntilReady();
+  await whenPauseSettled();
+  const actor = getActor();
+  const { currentGuideId: guideId, insertTargetGuideId } = actor.getSnapshot().context;
+  await broadcastDetachCapture();
+  await broadcastClearBlur();
+  actor.send({ type: 'STOP_RECORDING' });
+  await abortVoiceNarration();
+  if (!guideId) return { discarded: false };
+  if (insertTargetGuideId !== null) await permanentlyDeleteGuide(guideId);
+  else await softDeleteGuide(guideId);
+  return { discarded: true };
+}
+
+async function captureNow(): Promise<boolean> {
+  await waitUntilReady();
+  if (getStateUpdate().state !== CaptureState.RECORDING) return false;
+  const tab = await getActiveTab();
+  if (!tab?.id) return false;
+  await sendMessageToTab(tab.id, { type: TabMessage.CAPTURE_NOW });
+  return true;
+}
+
+async function startGuideMe(guideId: string) {
+  const steps = actionSteps(await getStepsForGuide(guideId));
+  if (steps.length === 0) return { started: false, error: 'No steps' };
+
+  const firstStep = steps.find((s) => s.elementMeta) ?? steps[0]!;
+  if (!steps.some((s) => s.elementMeta)) return { started: false, error: 'Guide lacks element metadata' };
+
+  await startSession(guideId, steps.length, firstStep, await resolveManual(firstStep));
+
+  const activeTab = await getActiveTab();
+  if (activeTab?.id && firstStep.url) {
+    await updateTab(activeTab.id, { url: firstStep.url });
+  }
+
+  return { started: true };
 }
 
 export default defineBackground(() => {
@@ -252,13 +295,30 @@ export default defineBackground(() => {
       if (state === CaptureState.RECORDING) await pauseCapture('manual');
       else if (state === CaptureState.PAUSED) await resume();
     },
-    capture: async () => {
-      await waitUntilReady();
-      if (getStateUpdate().state !== CaptureState.RECORDING) return;
-      const tab = await getActiveTab();
-      if (tab?.id) await sendMessageToTab(tab.id, { type: TabMessage.CAPTURE_NOW });
-    },
+    capture: captureNow,
   });
+
+  if (import.meta.env.BROWSER !== 'firefox') {
+    const mcp = startMcpBridge(
+      createMcpTools({
+        startRecording,
+        stopRecording,
+        discardRecording,
+        pauseRecording: () => pauseCapture('manual'),
+        resumeRecording: resume,
+        captureNow,
+        startGuideMe,
+      }),
+    );
+    onMessage('connectMcp', () => mcp.connect());
+    onMessage('restartForMcp', async () => {
+      await waitUntilReady();
+      if (isLive(getStateUpdate().state)) return { restarting: false };
+      await localStorage.set({ mcpReopenSettings: true });
+      browser.runtime.reload();
+      return { restarting: true };
+    });
+  }
 
   onMessage('getState', async () => {
     await waitUntilReady();
@@ -273,20 +333,7 @@ export default defineBackground(() => {
     return stopped;
   });
 
-  onMessage('discardRecording', async () => {
-    await waitUntilReady();
-    await whenPauseSettled();
-    const actor = getActor();
-    const { currentGuideId: guideId, insertTargetGuideId } = actor.getSnapshot().context;
-    await broadcastDetachCapture();
-    await broadcastClearBlur();
-    actor.send({ type: 'STOP_RECORDING' });
-    await abortVoiceNarration();
-    if (!guideId) return { discarded: false };
-    if (insertTargetGuideId !== null) await permanentlyDeleteGuide(guideId);
-    else await softDeleteGuide(guideId);
-    return { discarded: true };
-  });
+  onMessage('discardRecording', discardRecording);
 
   onMessage('startNarration', async () => ({ started: await startNarrationIfPossible() }));
 
@@ -372,22 +419,7 @@ export default defineBackground(() => {
     return { updated: true };
   });
 
-  onMessage('startGuideMe', async ({ data }) => {
-    const steps = actionSteps(await getStepsForGuide(data.guideId));
-    if (steps.length === 0) return { started: false, error: 'No steps' };
-
-    const firstStep = steps.find((s) => s.elementMeta) ?? steps[0]!;
-    if (!steps.some((s) => s.elementMeta)) return { started: false, error: 'Guide lacks element metadata' };
-
-    await startSession(data.guideId, steps.length, firstStep, await resolveManual(firstStep));
-
-    const activeTab = await getActiveTab();
-    if (activeTab?.id && firstStep.url) {
-      await updateTab(activeTab.id, { url: firstStep.url });
-    }
-
-    return { started: true };
-  });
+  onMessage('startGuideMe', ({ data }) => startGuideMe(data.guideId));
 
   onMessage('guideMeStepCompleted', async ({ data }) => {
     const sessionData = await localStorage.get(['guideMeSession']);

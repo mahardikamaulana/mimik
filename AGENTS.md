@@ -14,6 +14,7 @@ the user chose.
 ```
 apps/extension/src/       the extension (WXT): entrypoints, capture, blur, guideme, lib, ui
 apps/desktop/src/         Electron: main, preload, renderer
+apps/mcp/src/              the local MCP server and the native messaging host that connects it to the extension
 packages/core/src/        logic both surfaces share: capture, guides, export, screenshot, blur, i18n
 packages/ui/src/          React both surfaces share, grouped by feature
 packages/locales/         the translations both surfaces read
@@ -78,6 +79,8 @@ capture code in core, also run the desktop checks (under `xvfb-run` on Linux).
 - **Privacy invariants:**
   - A narration transcript never goes into an export or a `.mimik` file.
   - A password value is never read or stored.
+  - Assistant access is off until the user turns it on. It never returns a narration transcript, and it
+    talks only over native messaging and a socket private to the user, never a network port.
   - A screenshot leaving the app goes through the renderer, so blur is burned in.
 
 ## Intentional differences
@@ -95,7 +98,7 @@ These are platform differences, not drift. Do not "fix" them:
   it once, when typing stops.
 - **Screenshots:** stored as a `Blob` in the extension and as a PNG file with a `src` on the desktop.
 - **Fallback titles:** "Guide on <site>" in the extension, "Guide in <app>" on the desktop.
-- **Extension only:** Smart Blur and Guide Me need a live page.
+- **Extension only:** Smart Blur and Guide Me need a live page. Assistant access (MCP) is Chromium only.
 - **Settings:** `recordKeys` and `recordTyping` are core settings in the extension and live in
   `capture-settings.json` on the desktop, because the desktop's main process reads them. The typing
   delay is desktop only: the extension closes a typing step on Enter or when the field loses focus.

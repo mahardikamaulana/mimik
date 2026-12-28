@@ -8,6 +8,7 @@ import type { ExportOptions } from '@/core/export/options';
 import type { VoiceoverApiKeys } from '@/core/export/voiceover/config';
 import type { VoiceoverProviderKey } from '@/core/export/voiceover/providers';
 import type { GuideMeRepair, GuideMeSession } from '@/core/guideme/session';
+import type { McpStatus } from '@/core/mcp/bridge';
 import type { ScreenshotEdits } from '@/core/screenshot/types';
 
 export interface Guide {
@@ -115,6 +116,9 @@ export interface Settings {
   recordKeys: boolean;
   recordTyping: boolean;
   recordingCard: boolean;
+  mcpEnabled: boolean;
+  mcpStatus: McpStatus | null;
+  mcpReopenSettings: boolean;
 }
 
 export type SettingsKey = keyof Settings;

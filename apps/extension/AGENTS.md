@@ -37,6 +37,15 @@ Guide changes cross contexts on the `mimik-guides` BroadcastChannel. The message
 - A typing session is one step: the click creates it, keystrokes update it, and Enter, Escape or
   blur finalize it.
 
+## Assistant access (MCP)
+
+- An MCP client starts `apps/mcp`, which reaches the browser through a socket in `~/.mimik`. The
+  browser starts the same bundle as a native messaging host, and `mcp-bridge.ts` connects to it.
+- The tools and their inputs are in `core/mcp/tools.ts`. The extension imports only their types, so the
+  schemas stay out of the background bundle. `mcp-tools.ts` implements them.
+- `nativeMessaging` is an optional permission, asked for when the setting is turned on. A worker that was
+  already running never gets `connectNative`, so the card offers a restart (status `restart`).
+
 ## Things that break quietly
 
 - Every overlay drawn into a page is built by `createOverlayRoot`: a closed shadow root carrying

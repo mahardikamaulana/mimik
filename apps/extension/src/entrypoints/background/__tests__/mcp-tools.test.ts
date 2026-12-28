@@ -1,0 +1,123 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  state: { state: 'IDLE', stepCount: 0, currentGuideId: null as string | null },
+  createTab: vi.fn(),
+  activeTab: vi.fn(),
+  finishGuide: vi.fn(),
+}));
+
+vi.mock('../actor', () => ({ waitUntilReady: async () => undefined, getStateUpdate: () => mocks.state }));
+vi.mock('../voice', () => ({ whenNarrationSettled: async () => undefined }));
+vi.mock('@/core/capture/ai/finish-guide', () => ({ finishGuide: mocks.finishGuide }));
+vi.mock('@/lib/browser-api/create-tab', () => ({ createTab: mocks.createTab }));
+vi.mock('@/lib/browser-api/get-active-tab', () => ({ getActiveTab: mocks.activeTab }));
+
+import {
+  createGuide,
+  createStep,
+  getGuide,
+  getSnapshots,
+  softDeleteGuide,
+  updateGuideTitle,
+} from '@/core/guides/service';
+import type { Step } from '@/core/guides/types';
+import { generateGuideMetaOnStop } from '../guide-meta';
+import { createMcpTools } from '../mcp-tools';
+
+const actions = {
+  startRecording: vi.fn(async () => ({ guideId: 'new' })),
+  stopRecording: vi.fn(),
+  discardRecording: vi.fn(),
+  pauseRecording: vi.fn(),
+  resumeRecording: vi.fn(),
+  captureNow: vi.fn(),
+  startGuideMe: vi.fn(),
+};
+const tools = createMcpTools(actions);
+let guideId: string;
+
+const step = (id: string, index: number): Step => ({
+  id,
+  guideId,
+  index,
+  description: `Step ${id}`,
+  action: 'click',
+  url: 'https://example.test/',
+  timestamp: index,
+  inputValue: 'typed text',
+  narratedDescription: 'spoken text',
+});
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  Object.assign(mocks.state, { state: 'IDLE', currentGuideId: null });
+  guideId = crypto.randomUUID();
+  await createGuide(guideId);
+});
+
+describe('MCP tools', () => {
+  it('reads a guide without its narration', async () => {
+    await createStep(step(`${guideId}-1`, 0));
+    const { result } = await tools.get_guide({ guideId });
+    expect(result).toMatchObject({ steps: [{ id: `${guideId}-1`, number: 1, type: 'step', hasScreenshot: false }] });
+    expect(JSON.stringify(result)).not.toContain('spoken text');
+  });
+
+  it('keeps a version before deleting a step', async () => {
+    await createStep(step(`${guideId}-1`, 0));
+    await tools.delete_step({ guideId, stepId: `${guideId}-1` });
+    expect((await getGuide(guideId))?.steps).toEqual([]);
+    expect((await getSnapshots(guideId))[0]?.steps).toHaveLength(1);
+  });
+
+  it('puts a block before the step it names', async () => {
+    await createStep(step(`${guideId}-1`, 0));
+    await createStep(step(`${guideId}-2`, 1));
+    await tools.add_block({ guideId, type: 'heading', text: 'Second', beforeStepId: `${guideId}-2` });
+    expect((await getGuide(guideId))?.steps.map(({ description }) => description)).toEqual([
+      `Step ${guideId}-1`,
+      'Second',
+      `Step ${guideId}-2`,
+    ]);
+  });
+
+  it('does not edit a step through another guide, or a guide in the trash', async () => {
+    await createStep(step(`${guideId}-1`, 0));
+    const other = crypto.randomUUID();
+    await createGuide(other);
+    const edit = (id: string) => tools.update_step({ guideId: id, stepId: `${guideId}-1`, description: 'x' });
+    await expect(edit(other)).rejects.toThrow('no step');
+    await softDeleteGuide(guideId);
+    await expect(edit(guideId)).rejects.toThrow('trash');
+  });
+
+  it('keeps its title when Mimik is still naming the guide', async () => {
+    let finishNaming = () => {};
+    const slow = new Promise<void>((resolve) => {
+      finishNaming = resolve;
+    });
+    mocks.finishGuide.mockImplementation(() => slow.then(() => updateGuideTitle(guideId, 'Automatic title')));
+    void generateGuideMetaOnStop(guideId);
+    const updated = tools.update_guide({ guideId, title: 'Chosen title' });
+    finishNaming();
+    await updated;
+    expect((await getGuide(guideId))?.guide.title).toBe('Chosen title');
+  });
+
+  it('will not trash the guide being recorded or start a second recording', async () => {
+    Object.assign(mocks.state, { state: 'RECORDING', currentGuideId: guideId });
+    await expect(tools.trash_guide({ guideId })).rejects.toThrow('being recorded');
+    await expect(tools.start_recording({})).rejects.toThrow('already recording');
+    expect(actions.startRecording).not.toHaveBeenCalled();
+  });
+
+  it('refuses pages Mimik cannot record before opening anything', async () => {
+    await expect(tools.start_recording({ url: 'file:///etc/hosts' })).rejects.toThrow('http or https');
+    expect(mocks.createTab).not.toHaveBeenCalled();
+    mocks.activeTab.mockResolvedValue({ id: 1, url: 'chrome://settings' });
+    await expect(tools.start_recording({})).rejects.toThrow('http or https');
+    expect(actions.startRecording).not.toHaveBeenCalled();
+  });
+});

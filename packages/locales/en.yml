@@ -103,6 +103,15 @@ recording:
   minutesAgo: "$1m ago"
 
 settings:
+  mcp: "Assistant access"
+  mcpHint: "Let an AI assistant on this computer use Mimik over MCP."
+  mcpAllow: "Allow assistants to control Mimik"
+  mcpAllowHint: "They can read and edit your guides and screenshots, and start or stop recordings. What they read goes to the assistant you connect."
+  mcpReady: "Ready. Assistants on this computer can connect."
+  mcpUnavailable: "The helper is not running. Install it once from the Mimik source folder:"
+  mcpBusy: "Another browser or profile is already connected. Turn it off there first."
+  mcpRestart: "One more step: restart Mimik. This closes its open tabs, so finish any recording first."
+  mcpRestartAction: "Restart Mimik"
   cardKeyboard: "Typing and keys"
   cardKeyboardHint: "What your keyboard adds to a guide."
   shortcutsHint: "Work on any page you browse."

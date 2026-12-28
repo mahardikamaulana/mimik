@@ -1,0 +1,20 @@
+{
+  "name": "@mimik/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/mimik-mcp.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mimik/core": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "0.27.4",
+    "typescript": "^5.9.3"
+  }
+}

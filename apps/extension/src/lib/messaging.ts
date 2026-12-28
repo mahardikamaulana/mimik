@@ -137,6 +137,10 @@ interface ResumeCaptureResponse {
   resumed: boolean;
 }
 
+interface RestartForMcpResponse {
+  restarting: boolean;
+}
+
 interface MimikProtocol {
   getState(): CaptureStateUpdate;
   toggleCardInPage(tabId: number): void;
@@ -164,6 +168,8 @@ interface MimikProtocol {
   validateApiKey(data: ValidateApiKeyData): ValidateApiKeyResponse;
   listVoices(data: ListVoicesData): ListVoicesResponse;
   rewriteSelection(data: RewriteSelectionData): RewriteSelectionResponse;
+  connectMcp(): void;
+  restartForMcp(): RestartForMcpResponse;
 }
 
 export type { CaptureStepData, CaptureStepResponse };
