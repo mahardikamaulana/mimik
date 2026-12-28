@@ -29,6 +29,7 @@ import {
   applyNarrationToSteps,
   clearStepAiPending,
   type GuideChangeEvent,
+  markStepAiPending,
   updateStepDescription,
 } from '../service';
 import type { Guide, Step } from '../types';
@@ -79,6 +80,19 @@ beforeEach(async () => {
 afterEach(async () => {
   await db.guides.clear();
   await db.steps.clear();
+});
+
+describe('markStepAiPending', () => {
+  it.each([
+    ['heuristic', AI_TEXT],
+    ['manual', FALLBACK],
+    ['narration', FALLBACK],
+  ] as const)('leaves a %s description as "%s" once AI has answered', async (descriptionSource, expected) => {
+    await db.steps.add(makeStep({ id: 's1', aiPending: false, descriptionSource }));
+    await markStepAiPending('s1');
+    await clearStepAiPending('s1', AI_TEXT);
+    expect((await db.steps.get('s1'))?.description).toBe(expected);
+  });
 });
 
 describe('clearStepAiPending', () => {

@@ -1,8 +1,7 @@
 import { addStepToGuide, createStep, getStepsForGuide } from '@/core/guides/service';
 import type { ElementMeta, Step } from '@/core/guides/types';
+import { describesSteps } from './ai/describes-steps';
 import { queueDescription } from './ai/description-queue';
-import { readAiCredentials } from './ai/read-ai-credentials';
-import { readAiUse } from './ai/read-ai-use';
 import type { StepAction } from './step-action';
 import { buildFallbackDescription } from './step-description';
 
@@ -40,10 +39,8 @@ function inOrder(write: () => Promise<void>): Promise<void> {
 }
 
 export async function writeStep(step: StepWrite): Promise<WrittenStep> {
-  const [credentials, use] = await Promise.all([readAiCredentials(), readAiUse()]);
-  const hasKey = credentials !== null && use.steps;
   const narrating = step.narration !== null;
-  const willDescribe = step.describable && hasKey;
+  const willDescribe = step.describable && (await describesSteps());
   const pending = narrating || willDescribe;
   const description = buildFallbackDescription(step.action, step.elementMeta, step.inputValue);
   const timestamp = Date.now();

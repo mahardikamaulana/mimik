@@ -1,4 +1,5 @@
 import { logger } from '@mimik/core/logger';
+import { describesSteps } from '@/core/capture/ai/describes-steps';
 import { queueDescription } from '@/core/capture/ai/description-queue';
 import type { DOMContext } from '@/core/capture/dom/context';
 import { isLive } from '@/core/capture/is-live';
@@ -7,6 +8,7 @@ import { deferDescription } from '@/core/capture/voice/deferred-descriptions';
 import { type StepNarration, writeStep } from '@/core/capture/write-step';
 import {
   getStep,
+  markStepAiPending,
   saveScreenshot,
   updateStepCapture,
   updateStepDescription,
@@ -119,6 +121,11 @@ export async function handleFinalizeInputStep(
     cardFeed.setBusy(false);
   }
 
-  const guideId = (await getStep(stepId))?.guideId;
-  if (domContext && guideId) queueDescription(guideId, () => describeDomStep(stepId, domContext));
+  const step = await getStep(stepId);
+  if (!domContext || !step) return;
+  if (await describesSteps()) {
+    await markStepAiPending(stepId);
+    cardFeed.update(stepId, { pending: true });
+  }
+  queueDescription(step.guideId, () => describeDomStep(stepId, domContext, typed ? step.inputValue : undefined));
 }

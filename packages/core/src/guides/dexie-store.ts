@@ -661,6 +661,13 @@ async function applyAiDescription(stepId: string, description: string): Promise<
   if (wrote) notifyGuidesChanged({ type: 'mutated' });
 }
 
+async function markStepAiPending(stepId: string): Promise<void> {
+  await db.transaction('rw', db.steps, async () => {
+    const step = await db.steps.get(stepId);
+    if (step?.descriptionSource === 'heuristic') await db.steps.update(stepId, { aiPending: true });
+  });
+}
+
 async function clearStepAiPending(stepId: string, description?: string): Promise<void> {
   const wrote = await db.transaction('rw', db.steps, async () => {
     const step = await db.steps.get(stepId);
@@ -967,6 +974,7 @@ export const dexieStore = {
   updateStepDescription,
   applyNarrationToSteps,
   applyAiDescription,
+  markStepAiPending,
   clearStepAiPending,
   getStep,
   updateStepInputValue,
