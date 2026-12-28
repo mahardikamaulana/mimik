@@ -6,12 +6,14 @@ const mocks = vi.hoisted(() => ({
   createTab: vi.fn(),
   activeTab: vi.fn(),
   finishGuide: vi.fn(),
+  runInTab: vi.fn(),
 }));
 
 vi.mock('../actor', () => ({ waitUntilReady: async () => undefined, getStateUpdate: () => mocks.state }));
 vi.mock('../voice', () => ({ whenNarrationSettled: async () => undefined }));
 vi.mock('@/core/capture/ai/finish-guide', () => ({ finishGuide: mocks.finishGuide }));
 vi.mock('@/lib/browser-api/create-tab', () => ({ createTab: mocks.createTab }));
+vi.mock('@/lib/browser-api/run-in-tab', () => ({ runInTab: mocks.runInTab }));
 vi.mock('@/lib/browser-api/get-active-tab', () => ({ getActiveTab: mocks.activeTab }));
 
 import {
@@ -126,6 +128,14 @@ describe('MCP tools', () => {
     await tools.capture_screen({ description: 'Check the price' });
     await clearStepAiPending(stepId, 'Automatic text');
     expect((await getGuide(guideId))?.steps[0]?.description).toBe('Check the price');
+  });
+
+  it('captures nothing when a mark cannot be found', async () => {
+    Object.assign(mocks.state, { state: 'RECORDING', currentGuideId: guideId });
+    mocks.activeTab.mockResolvedValue({ id: 1, url: 'https://example.test/' });
+    mocks.runInTab.mockResolvedValue({ pageWidth: 1280, found: [{ problem: '"60" is not on this page.' }] });
+    await expect(tools.capture_screen({ marks: [{ text: '60' }] })).rejects.toThrow('"60" is not on this page');
+    expect(actions.capturePage).not.toHaveBeenCalled();
   });
 
   it('refuses to capture while paused', async () => {

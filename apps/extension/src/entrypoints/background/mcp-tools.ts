@@ -17,11 +17,13 @@ import {
   toggleStar,
   updateGuideDescription,
   updateGuideTitle,
+  updateScreenshotEdits,
   updateStepDescription,
 } from '@/core/guides/service';
 import type { Guide } from '@/core/guides/types';
 import type { McpImage } from '@/core/mcp/bridge';
 import type { McpInput, McpToolName } from '@/core/mcp/tools';
+import { markAnnotations } from '@/core/screenshot/mark-annotations';
 import { renderScreenshot } from '@/core/screenshot/render';
 import { createTab } from '@/lib/browser-api/create-tab';
 import { focusWindow } from '@/lib/browser-api/focus-window';
@@ -33,6 +35,7 @@ import { openGuideInFullview } from '@/lib/open-guide-in-fullview';
 import { getStateUpdate, waitUntilReady } from './actor';
 import { blobToDataUrl } from './blob-to-data-url';
 import { whenGuideNamed } from './guide-meta';
+import { locateMarks } from './locate-marks';
 
 export interface McpAnswer {
   result: unknown;
@@ -69,6 +72,14 @@ async function requireStep(guideId: string, stepId: string) {
 async function writeStepText(stepId: string, description: string) {
   await clearStepAiPending(stepId);
   await updateStepDescription(stepId, description, 'manual');
+}
+
+async function drawMarks(stepId: string, { marks, pageWidth }: Awaited<ReturnType<typeof locateMarks>>) {
+  const { currentGuideId } = getStateUpdate();
+  const screenshot = currentGuideId ? (await getGuide(currentGuideId))?.screenshots.get(stepId) : undefined;
+  if (!screenshot) throw new Error(`Step ${stepId} was saved, but without a screenshot to mark.`);
+  const annotations = markAnnotations(marks, screenshot, pageWidth);
+  await updateScreenshotEdits(screenshot.id, { ...screenshot.edits, annotations });
 }
 
 async function requireLive(live: boolean) {
@@ -195,13 +206,15 @@ export function createMcpTools(actions: McpActions): McpTools {
       return { result: { resumed: await actions.resumeRecording() } };
     },
 
-    capture_screen: async ({ description }) => {
+    capture_screen: async ({ description, marks = [] }) => {
       await waitUntilReady();
       if (getStateUpdate().state !== CaptureState.RECORDING) throw new Error('Mimik is not recording, or is paused.');
+      const located = marks.length > 0 ? await locateMarks((await tabInFront()).id!, marks) : null;
       const stepId = await actions.capturePage();
       if (!stepId) throw new Error('Mimik could not confirm the capture. Check the guide before trying again.');
       if (description) await writeStepText(stepId, description);
-      return { result: { stepId, description } };
+      if (located) await drawMarks(stepId, located);
+      return { result: { stepId, description, marks: located?.marks.length ?? 0 } };
     },
 
     stop_recording: async () => {

@@ -8,6 +8,25 @@ const tabId = z
   .optional()
   .describe('Browser tab id to bring to the front and use. Leave out for the tab in front.');
 
+const mark = z
+  .object({
+    text: z.string().trim().min(1).optional().describe('Text or field value on the screen to put the box on, as shown'),
+    near: z
+      .string()
+      .trim()
+      .min(1)
+      .optional()
+      .describe('When the text is on the screen more than once: other text in the same row or section'),
+    selector: z
+      .string()
+      .trim()
+      .min(1)
+      .optional()
+      .describe('CSS selector, to box a whole element such as a dialog, or to search for text only inside it'),
+    label: z.string().trim().min(1).max(90).optional().describe('A few words next to the box, in the guide language'),
+  })
+  .refine(({ text, selector }) => text || selector, 'Give text or selector.');
+
 export const MCP_TOOLS = {
   get_status: {
     description:
@@ -57,10 +76,15 @@ export const MCP_TOOLS = {
   },
   capture_screen: {
     description:
-      'While recording, save the tab in front as a step without clicking anything. Returns the step id. Give description to say what the reader should look at; left out, Mimik writes one.',
+      'While recording, save the tab in front as a step without clicking anything. Returns the step id. Give description to say what the reader should look at; left out, Mimik writes one. Give marks to box the exact values; if one cannot be found, nothing is captured and the answer says why.',
     access: 'write',
     input: z.object({
       description: z.string().trim().min(1).optional().describe('The text of the step, in the language of the guide'),
+      marks: z
+        .array(mark)
+        .max(6)
+        .optional()
+        .describe('Red boxes with a short label on what the reader should look at. The user can edit them later.'),
     }),
   },
   stop_recording: {

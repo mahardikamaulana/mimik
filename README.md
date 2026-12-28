@@ -279,13 +279,13 @@ library. You'll see what the sender removed before anything is added.
 
 ## 🤖 Assistant access (MCP)
 
-An AI assistant on your computer can use Mimik over [MCP](https://modelcontextprotocol.io): record a guide while it works in a tab, read and edit guides, look at screenshots, and start Guide Me. It works in Chromium browsers on macOS and Linux, and is off by default.
+An AI assistant on your computer can use Mimik over [MCP](https://modelcontextprotocol.io): record a guide while it works in a tab, read and edit guides, look at screenshots, box what matters in red, and start Guide Me. It works in Chromium browsers on macOS, Windows and Linux, and is off by default.
 
 1. In Mimik's settings, open **Assistant access** and turn it on.
 2. In the Mimik source folder, run the command shown there: `pnpm mcp:install <extension id>`.
 3. Add the MCP settings it prints to your assistant.
 
-Keep the tab being recorded in front, because screenshots show the visible tab. Everything travels through a private local socket; no network port is opened. To remove the helper, run `node ~/.mimik/mimik-mcp.cjs uninstall`.
+Keep the tab being recorded in front, because screenshots show the visible tab. Everything travels through a private local socket (a named pipe on Windows); no network port is opened. To remove the helper, run `node ~/.mimik/mimik-mcp.cjs uninstall`.
 
 <div align="right">
 
