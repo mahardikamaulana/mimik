@@ -3,7 +3,7 @@ import PQueue from 'p-queue';
 import { browser } from '#imports';
 import { extensionCaptureSink } from '@/capture/sink';
 import { extractDOMContext } from '@/core/capture/dom/context';
-import { extractElementMeta, freezeRect } from '@/core/capture/dom/element-meta';
+import { extractElementMeta, type FrozenRect, freezeRect } from '@/core/capture/dom/element-meta';
 import {
   eventTarget,
   findFocusableAncestor,
@@ -55,7 +55,7 @@ const PASSIVE_CAPTURE = { capture: true, passive: true } as const;
 const ACTIVE_CAPTURE = { capture: true } as const;
 
 class CaptureController {
-  private input: InputSession;
+  private typing: InputSession | null = null;
   private press = new PressHold();
   private queue = new PQueue({ concurrency: 1 });
   private listeners: [string, EventListener, AddEventListenerOptions][] = [];
@@ -80,7 +80,6 @@ class CaptureController {
     isTopFrame: boolean,
     private sink: CaptureSink,
   ) {
-    this.input = new InputSession(guideId, sink);
     this.listeners = [
       ...this.press.listeners,
       ['click', this.onClick.bind(this), ACTIVE_CAPTURE],
@@ -158,6 +157,32 @@ class CaptureController {
     }
   }
 
+  private openTyping(target: HTMLElement, atEvent?: FrozenRect): InputSession {
+    const previous = this.typing;
+    const session = new InputSession(this.guideId, this.sink);
+    session.target = target;
+    this.typing = session;
+    this.enqueue(async () => {
+      try {
+        await previous?.finalize();
+        await session.start(target, atEvent);
+      } finally {
+        if (!session.stepId && this.typing === session) this.typing = null;
+      }
+    });
+    return session;
+  }
+
+  private closeTyping() {
+    const session = this.typing;
+    if (!session || session.closing) return;
+    session.closing = true;
+    this.enqueue(async () => {
+      if (this.typing === session) this.typing = null;
+      await session.finalize();
+    });
+  }
+
   private hoverTarget(raw: EventTarget | null): HTMLElement | null {
     if (!(raw instanceof Element) || isMimikElement(raw)) return null;
     const target = findFocusableAncestor(raw);
@@ -202,11 +227,7 @@ class CaptureController {
     lastClickTime = now;
 
     if (isTextField(target)) {
-      const atEvent = freezeRect(target);
-      this.enqueue(async () => {
-        if (this.input.active && this.input.target !== target) await this.input.finalize();
-        if (!this.input.active) await this.input.start(target, atEvent);
-      });
+      if (this.typing?.target !== target || this.typing.closing) this.openTyping(target, freezeRect(target));
       return false;
     }
 
@@ -257,8 +278,8 @@ class CaptureController {
     const target = resolved instanceof HTMLElement ? resolved : document.activeElement;
     if (!target || !(target instanceof HTMLElement) || isMimikElement(target)) return;
 
-    if (this.input.active && (ke.key === 'Enter' || ke.key === 'Escape')) {
-      this.enqueue(() => this.input.finalize());
+    if (this.typing && (ke.key === 'Enter' || ke.key === 'Escape')) {
+      this.closeTyping();
       return;
     }
 
@@ -289,22 +310,15 @@ class CaptureController {
     if (target instanceof HTMLInputElement && (target.type === 'checkbox' || target.type === 'radio')) return;
     if (!this.recordTyping) return;
 
-    if (this.input.active && this.input.target !== target) {
-      this.enqueue(() => this.input.finalize());
-    }
-
-    if (!this.input.active) {
-      this.enqueue(() => this.input.start(target));
-    } else {
-      this.input.update(target);
-    }
+    const session = this.typing?.target === target ? this.typing : this.openTyping(target);
+    session.update(target);
   }
 
   private onFocusOut(e: Event) {
-    if (!this.input.active) return;
+    if (!this.typing) return;
     const related = (e as FocusEvent).relatedTarget;
-    if (related instanceof Element && related === this.input.target) return;
-    this.enqueue(() => this.input.finalize());
+    if (related instanceof Element && related === this.typing.target) return;
+    this.closeTyping();
   }
 
   private onClipboard(e: Event) {
@@ -368,7 +382,7 @@ class CaptureController {
     }
     this.hovered = null;
     this.ring.dispose();
-    this.queue.add(() => this.input.finalize());
+    this.queue.add(async () => this.typing?.finalize());
     return this.queue.onIdle();
   }
 }

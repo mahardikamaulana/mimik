@@ -10,6 +10,32 @@ vi.mock('@/lib/browser-api/local-storage', () => ({
 let handle: CaptureHandle;
 let captured: CaptureStepData[];
 
+function slowSink() {
+  const release: (() => void)[] = [];
+  const updateInputStep = vi.fn(async (_: { stepId: string; description: string; inputValue?: string }) => ({
+    updated: true,
+  }));
+  const finalizeInputStep = vi.fn(async (_: { stepId: string; typed: boolean }) => ({ updated: true }));
+  const sink = {
+    captureStep: (data: CaptureStepData) => {
+      captured.push(data);
+      const stepId = `step-${captured.length}`;
+      return new Promise((resolve) => release.push(() => resolve({ stepId })));
+    },
+    updateInputStep,
+    finalizeInputStep,
+  } as unknown as CaptureSink;
+  return { sink, updateInputStep, finalizeInputStep, saveNext: () => release.shift()?.() };
+}
+
+function typeInto(el: HTMLElement, text: string) {
+  const input = el as HTMLInputElement;
+  for (const char of text) {
+    input.value += char;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
 function recordingSink(): CaptureSink {
   return {
     captureStep: async (data) => {
@@ -52,6 +78,90 @@ beforeEach(() => {
 afterEach(() => {
   handle?.stop();
   vi.unstubAllGlobals();
+});
+
+describe('typing before the step has finished saving', () => {
+  it('keeps a clicked field and everything typed into it as one step', async () => {
+    const { sink, updateInputStep, saveNext } = slowSink();
+    handle = startCapture('guide-1', true, sink);
+    const field = place('input');
+
+    userClick(field);
+    typeInto(field, 'Ac');
+    await settle();
+    typeInto(field, 'me');
+    saveNext();
+    await settle();
+
+    expect(captured).toHaveLength(1);
+    expect(updateInputStep).toHaveBeenLastCalledWith(expect.objectContaining({ stepId: 'step-1', inputValue: 'Acme' }));
+  });
+
+  it('records one step when the field was reached without a click', async () => {
+    const { sink, updateInputStep, saveNext } = slowSink();
+    handle = startCapture('guide-1', true, sink);
+
+    typeInto(place('input'), 'Acme');
+    await settle();
+    saveNext();
+    await settle();
+
+    expect(captured).toHaveLength(1);
+    expect(updateInputStep).toHaveBeenLastCalledWith(expect.objectContaining({ inputValue: 'Acme' }));
+  });
+
+  it.each([
+    ['leaving the field', () => new FocusEvent('focusout', { bubbles: true })],
+    ['pressing Enter', () => new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })],
+  ])('still finishes the step after %s', async (_, event) => {
+    const { sink, finalizeInputStep, saveNext } = slowSink();
+    handle = startCapture('guide-1', true, sink);
+    const field = place('input');
+
+    typeInto(field, 'Acme');
+    field.dispatchEvent(event());
+    await settle();
+    saveNext();
+    await settle();
+
+    expect(finalizeInputStep).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ stepId: 'step-1', typed: true }),
+    );
+  });
+
+  it('gives two fields a step each with their own text', async () => {
+    const { sink, updateInputStep, saveNext } = slowSink();
+    handle = startCapture('guide-1', true, sink);
+
+    typeInto(place('input'), 'Acme');
+    typeInto(place('input'), 'Paris');
+    await settle();
+    saveNext();
+    await settle();
+    saveNext();
+    await settle();
+
+    expect(captured).toHaveLength(2);
+    expect(updateInputStep.mock.calls.map(([data]) => [data.stepId, data.inputValue])).toEqual([
+      ['step-1', 'Acme'],
+      ['step-2', 'Paris'],
+    ]);
+  });
+
+  it('records again on the next key when the first step was refused', async () => {
+    const captureStep = vi.fn().mockResolvedValueOnce({ ignored: true }).mockResolvedValue({ stepId: 'step-2' });
+    const { sink, updateInputStep } = slowSink();
+    handle = startCapture('guide-1', true, { ...sink, captureStep });
+    const field = place('input');
+
+    typeInto(field, 'A');
+    await settle();
+    typeInto(field, 'c');
+    await settle();
+
+    expect(captureStep).toHaveBeenCalledTimes(2);
+    expect(updateInputStep).toHaveBeenLastCalledWith(expect.objectContaining({ stepId: 'step-2', inputValue: 'Ac' }));
+  });
 });
 
 describe('startCapture against a sink that is not the extension', () => {

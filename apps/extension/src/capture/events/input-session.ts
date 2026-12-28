@@ -11,8 +11,10 @@ import { typedTitle } from '@/core/capture/typed-title';
 export class InputSession {
   stepId: string | null = null;
   target: HTMLElement | null = null;
+  closing = false;
 
   private guideId: string;
+  private latest: { description: string; inputValue?: string } | null = null;
   private atEvent: FrozenRect | undefined;
   private typed = false;
 
@@ -23,12 +25,8 @@ export class InputSession {
     this.guideId = guideId;
   }
 
-  get active() {
-    return this.stepId !== null;
-  }
-
   async start(target: HTMLElement, atEvent?: FrozenRect) {
-    this.atEvent = atEvent;
+    this.atEvent ??= atEvent;
     const placement = locateFrame();
     const elementMeta = extractElementMeta(target, atEvent);
     const res = await this.sink.captureStep({
@@ -40,31 +38,33 @@ export class InputSession {
     if ('stepId' in res) {
       this.stepId = res.stepId;
       this.target = target;
-      this.typed = false;
-      this.sink
-        .updateInputStep({ stepId: res.stepId, description: buildFallbackDescription('click', elementMeta) })
-        .catch((err) => logger.warn('Failed to title input step', err));
+      this.latest ??= { description: buildFallbackDescription('click', elementMeta) };
+      this.sendLatest();
     }
   }
 
+  private sendLatest() {
+    if (!this.stepId || !this.latest) return;
+    this.sink
+      .updateInputStep({ stepId: this.stepId, ...this.latest })
+      .catch((err) => logger.warn('Failed to update input step', err));
+  }
+
   update(target: HTMLElement) {
-    if (!this.stepId) return;
     this.typed = true;
     this.atEvent = freezeRect(target);
     const field = getFieldLabel(target);
     const label = field ?? i18n.t('steps.textField');
     if (isSensitiveField(target) || isRedactedField(target)) {
       const description = isSensitiveField(target) ? i18n.t('steps.typeSecret') : i18n.t('steps.typeInto', [label]);
-      this.sink
-        .updateInputStep({ stepId: this.stepId, description })
-        .catch((err) => logger.warn('Failed to update input step', err));
+      this.latest = { description };
+      this.sendLatest();
       return;
     }
     const val = getFieldValue(target);
     const desc = val ? typedTitle(val, field) : i18n.t('steps.clearField', [label]);
-    this.sink
-      .updateInputStep({ stepId: this.stepId, description: desc, inputValue: val || undefined })
-      .catch((err) => logger.warn('Failed to update input step', err));
+    this.latest = { description: desc, inputValue: val || undefined };
+    this.sendLatest();
   }
 
   async finalize() {
