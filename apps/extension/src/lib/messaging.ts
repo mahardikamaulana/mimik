@@ -11,6 +11,7 @@ import type {
   UpdateInputStepResponse,
 } from '@/core/capture/sink';
 import type { VoiceoverProviderKey } from '@/core/export/voiceover/providers';
+import type { ElementMeta } from '@/core/guides/types';
 
 interface StartRecordingData {
   url: string;
@@ -64,6 +65,19 @@ interface GuideMe_GoToData {
 
 interface GuideMe_GoToResponse {
   moved: boolean;
+}
+
+interface GuideMePickElementResponse {
+  picking: boolean;
+}
+
+export interface GuideMeRepairStepData {
+  stepId: string;
+  elementMeta: ElementMeta;
+}
+
+interface GuideMeRepairStepResponse {
+  repaired: boolean;
 }
 
 interface GenerateGuideDescriptionData {
@@ -138,6 +152,8 @@ interface MimikProtocol {
   guideMeStepCompleted(data: GuideMeStepCompletedData): GuideMeStepCompletedResponse;
   guideMeCancel(): GuideMe_CancelResponse;
   guideMeGoTo(data: GuideMe_GoToData): GuideMe_GoToResponse;
+  guideMePickElement(): GuideMePickElementResponse;
+  guideMeRepairStep(data: GuideMeRepairStepData): GuideMeRepairStepResponse;
   enterBlurMode(): EnterBlurModeResponse;
   exitBlurMode(): ExitBlurModeResponse;
   pauseCapture(): PauseCaptureResponse;

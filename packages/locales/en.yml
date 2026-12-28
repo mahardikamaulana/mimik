@@ -58,6 +58,13 @@ library:
 guideme:
   live: Live
   roadblock: "Can't find this step on the page. Do it yourself to continue."
+  pickElement: "Pick the element again"
+  picking: "Click the right element on the page"
+  pickingField: "Click the right field on the page"
+  repairRetaken: "Step repaired with a new screenshot. Check it for anything private."
+  repairKept: "Step repaired. It keeps its old screenshot."
+  repairFailed: "Mimik can't use that element. Try another one."
+  repairNoPage: "Mimik can't work on this tab. Open the step's page and try again."
   manualStep: "Edited steps can't be detected. Click Next when you've done it."
   stepOf: "Step $1 of $2"
   noDescription: No description

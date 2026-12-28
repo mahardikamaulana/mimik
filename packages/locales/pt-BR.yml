@@ -58,6 +58,13 @@ library:
 guideme:
   live: Ao vivo
   roadblock: "Não encontramos este passo na página. Faça-o você mesmo para continuar."
+  pickElement: "Escolher o elemento de novo"
+  picking: "Clique no elemento certo na página"
+  pickingField: "Clique no campo certo na página"
+  repairRetaken: "Passo reparado com uma nova captura. Verifique se ela não mostra nada privado."
+  repairKept: "Passo reparado. A captura antiga foi mantida."
+  repairFailed: "O Mimik não consegue usar esse elemento. Tente outro."
+  repairNoPage: "O Mimik não funciona nesta aba. Abra a página do passo e tente de novo."
   manualStep: "Passos editados não são detectados. Clique em Próximo quando terminar."
   stepOf: "Passo $1 de $2"
   noDescription: Sem descrição

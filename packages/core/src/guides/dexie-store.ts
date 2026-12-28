@@ -704,6 +704,24 @@ async function updateStepCapture(
   await db.steps.update(stepId, updates);
 }
 
+async function repairStep(
+  stepId: string,
+  capture: { elementMeta: ElementMeta; url: string },
+  screenshot?: StoredScreenshot,
+): Promise<Step | null> {
+  const repaired = await db.transaction('rw', db.guides, db.steps, db.screenshots, async () => {
+    const step = await db.steps.get(stepId);
+    if (!step) return null;
+    if (screenshot) await db.screenshots.add(screenshot);
+    const next: Step = { ...step, ...capture, ...(screenshot ? { screenshotId: screenshot.id } : {}) };
+    await db.steps.put(next);
+    await db.guides.update(step.guideId, { updatedAt: Date.now() });
+    return next;
+  });
+  if (repaired) notifyGuidesChanged({ type: 'mutated' });
+  return repaired;
+}
+
 async function getStepsForGuide(guideId: string): Promise<Step[]> {
   return db.steps.where('guideId').equals(guideId).sortBy('index');
 }
@@ -954,6 +972,7 @@ export const dexieStore = {
   updateStepInputValue,
   markReplayUnconfirmed,
   updateStepCapture,
+  repairStep,
   getStepsForGuide,
   getStepsByGuide,
   findExistingStepIds,

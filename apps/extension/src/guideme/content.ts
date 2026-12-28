@@ -1,11 +1,16 @@
 import { logger } from '@mimik/core/logger';
-import { browser } from '#imports';
+import { browser, i18n } from '#imports';
+import { extractElementMeta } from '@/core/capture/dom/element-meta';
 import { findElement } from '@/core/guideme/finder';
 import type { GuideMeSession } from '@/core/guideme/session';
-import { BLOCKED_KEY, MANUAL_KEY, SESSION_KEY, STEP_KEY } from '@/core/guideme/session';
+import { BLOCKED_KEY, MANUAL_KEY, REPAIR_KEY, SESSION_KEY, STEP_KEY, setRepair } from '@/core/guideme/session';
 import type { Step } from '@/core/guides/types';
+import { DEFAULT_TARGET_COLOR } from '@/core/screenshot/types';
 import { sendMessage } from '@/lib/messaging';
+import { waitForPaint } from '@/lib/wait-for-paint';
+import { ElementPicker } from '@/page-ui/element-picker';
 import { GuideMeOverlay } from './guide-me-overlay';
+import { repairTarget } from './repair-target';
 
 const MAX_RETRIES = 5;
 const RETRY_INTERVAL_MS = 1000;
@@ -17,12 +22,17 @@ export class GuideMeController {
   private actionEvent: 'click' | 'change' | 'focusout' = 'click';
   private currentTarget: HTMLElement | null = null;
   private currentStepIndex = -1;
+  private currentStep: Step | null = null;
+  private picker: ElementPicker | null = null;
+  private repairing = false;
   private watchTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
     if (window.self !== window.top) return;
     this.storageListener = (changes) => {
-      if (changes[SESSION_KEY] || changes[STEP_KEY]) {
+      const repairEnded = this.repairing && changes[REPAIR_KEY] && changes[REPAIR_KEY].newValue !== 'picking';
+      if (repairEnded) this.endRepair();
+      if (repairEnded || changes[SESSION_KEY] || changes[STEP_KEY]) {
         this.onStorageChange();
       }
     };
@@ -35,9 +45,62 @@ export class GuideMeController {
       browser.storage.local.onChanged.removeListener(this.storageListener);
       this.storageListener = null;
     }
+    this.endRepair();
     this.stopWatching();
     this.removeActionDetection();
     this.destroyOverlay();
+  }
+
+  startPicking() {
+    const step = this.currentStep;
+    if (!step) {
+      this.saveRepair('failed');
+      return;
+    }
+    this.endRepair();
+    this.repairing = true;
+    this.stopWatching();
+    this.removeActionDetection();
+    this.destroyOverlay();
+    this.picker = new ElementPicker({
+      color: DEFAULT_TARGET_COLOR,
+      hint: i18n.t(step.action === 'input' ? 'guideme.pickingField' : 'guideme.picking'),
+      closeLabel: i18n.t('common.cancel'),
+      closeOnEscape: true,
+      targetOf: (event) => repairTarget(event, step.action),
+      onPick: (target, { clientX, clientY }) => void this.repair(step, target, { x: clientX, y: clientY }),
+      onClose: () => this.saveRepair(null),
+    });
+    this.picker.start();
+  }
+
+  private async repair(step: Step, target: HTMLElement, clickPoint: { x: number; y: number }) {
+    this.stopPicker();
+    const elementMeta = { ...extractElementMeta(target), clickPoint };
+    if (findElement(elementMeta).element !== target) {
+      this.saveRepair('failed');
+      return;
+    }
+    await waitForPaint();
+    if (!this.repairing) return;
+    await sendMessage('guideMeRepairStep', { stepId: step.id, elementMeta }).catch((err) => {
+      logger.warn('Failed to repair guide me step', err);
+      this.saveRepair('failed');
+    });
+  }
+
+  private saveRepair(repair: 'failed' | null) {
+    setRepair(repair).catch((err) => logger.warn('Failed to update the guide me repair', err));
+  }
+
+  private stopPicker() {
+    this.picker?.stop();
+    this.picker = null;
+  }
+
+  private endRepair() {
+    this.repairing = false;
+    this.stopPicker();
   }
 
   private async checkForActiveSession() {
@@ -55,6 +118,8 @@ export class GuideMeController {
     const step = data[STEP_KEY] as Step | null;
 
     if (!session?.active || !step) {
+      this.currentStep = null;
+      this.endRepair();
       this.stopWatching();
       this.removeActionDetection();
       this.destroyOverlay();
@@ -69,6 +134,7 @@ export class GuideMeController {
     this.destroyOverlay();
     this.stopWatching();
     this.currentStepIndex = stepIndex;
+    this.currentStep = step;
 
     const meta = step.elementMeta;
     if (!meta || requiresManual) {
@@ -78,6 +144,7 @@ export class GuideMeController {
 
     let attempts = 0;
     const attach = () => {
+      if (document.hidden) return;
       const { element } = findElement(meta);
       if (!element) {
         attempts += 1;

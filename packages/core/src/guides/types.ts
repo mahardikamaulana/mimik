@@ -7,7 +7,7 @@ import type { BrandLogo } from '@/core/export/branding';
 import type { ExportOptions } from '@/core/export/options';
 import type { VoiceoverApiKeys } from '@/core/export/voiceover/config';
 import type { VoiceoverProviderKey } from '@/core/export/voiceover/providers';
-import type { GuideMeSession } from '@/core/guideme/session';
+import type { GuideMeRepair, GuideMeSession } from '@/core/guideme/session';
 import type { ScreenshotEdits } from '@/core/screenshot/types';
 
 export interface Guide {
@@ -109,6 +109,7 @@ export interface Settings {
   guideMeStep: Step | null;
   guideMeBlocked: number | null;
   guideMeManual: boolean;
+  guideMeRepair: GuideMeRepair | null;
   onboardingCompleted: boolean;
   appLanguage: string;
   recordKeys: boolean;

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 let resolvePresets: ((v: unknown) => void) | null = null;
 
 vi.mock('#imports', () => ({
+  i18n: { t: (key: string) => key },
   browser: {
     storage: {
       local: {
@@ -36,6 +37,29 @@ afterEach(() => {
   }
   document.body.innerHTML = '';
   resolvePresets = null;
+});
+
+describe('BlurManager picker', () => {
+  it('blurs and unblurs the clicked element, and lets clicks through once done', async () => {
+    const box = document.createElement('div');
+    const clicked = vi.fn();
+    box.addEventListener('click', clicked);
+    document.body.append(box);
+    const manager = new BlurManager();
+    manager.start();
+    await settle();
+    document.dispatchEvent(new CustomEvent('mimik-blur:start-picker'));
+
+    box.click();
+    expect(box.getAttribute('data-mimik-redact')).toBe('manual');
+    box.click();
+    expect(box.hasAttribute('data-mimik-redact')).toBe(false);
+    expect(clicked).not.toHaveBeenCalled();
+
+    manager.stop();
+    box.click();
+    expect(clicked).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('BlurManager start/stop races', () => {

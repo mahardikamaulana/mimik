@@ -58,6 +58,13 @@ library:
 guideme:
   live: En direct
   roadblock: "Étape introuvable sur la page. Faites-la vous-même pour continuer."
+  pickElement: "Choisir à nouveau l'élément"
+  picking: "Cliquez sur le bon élément de la page"
+  pickingField: "Cliquez sur le bon champ de la page"
+  repairRetaken: "Étape réparée avec une nouvelle capture. Vérifiez qu'elle ne montre rien de privé."
+  repairKept: "Étape réparée. Elle garde son ancienne capture."
+  repairFailed: "Mimik ne peut pas utiliser cet élément. Essayez-en un autre."
+  repairNoPage: "Mimik ne fonctionne pas dans cet onglet. Ouvrez la page de l'étape et réessayez."
   manualStep: "Les étapes modifiées ne sont pas détectées. Cliquez sur Suiv. une fois l'étape faite."
   stepOf: "Étape $1 sur $2"
   noDescription: Aucune description

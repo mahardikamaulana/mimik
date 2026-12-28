@@ -1,16 +1,20 @@
-import { browser } from '#imports';
+import { browser, i18n } from '#imports';
 import type { BlurDetector } from '@/core/blur/detector';
 import { DEFAULT_PRESETS, type PresetKey } from '@/core/blur/patterns';
 import { PageRedactor } from '@/core/blur/redactor';
 import { addRedactStyles, removeRedactStyles } from '@/core/blur/styles';
+import { isMimikElement } from '@/core/capture/dom/element-utils';
 import { sendMessage } from '@/lib/messaging';
-import { ElementPicker } from './element-picker';
+import { ElementPicker } from '@/page-ui/element-picker';
 import { mountBlurPanel } from './mount-blur-panel';
+import { toggleBlur } from './toggle-blur';
+
+const RING_COLOR = '#7C3AED';
 
 const EVENTS = ['mimik-blur:update-presets', 'mimik-blur:start-picker', 'mimik-blur:reset', 'mimik-blur:done'] as const;
 
 export class BlurManager {
-  private picker = new ElementPicker();
+  private picker: ElementPicker | null = null;
   private unmountPanel: (() => void) | null = null;
   private active = false;
   private generation = 0;
@@ -52,8 +56,26 @@ export class BlurManager {
     this.unmountPanel?.();
     this.unmountPanel = null;
     this.detector.detach();
-    this.picker.stop();
+    this.stopPicker();
     for (const event of EVENTS) document.removeEventListener(event, this.handleEvent);
+  }
+
+  private startPicker() {
+    this.stopPicker();
+    this.picker = new ElementPicker({
+      color: RING_COLOR,
+      hint: i18n.t('blurPanel.selectElements'),
+      closeLabel: i18n.t('blurPanel.done'),
+      targetOf: ({ target }) => (target instanceof HTMLElement && !isMimikElement(target) ? target : null),
+      onPick: toggleBlur,
+      onClose: () => this.stopPicker(),
+    });
+    this.picker.start();
+  }
+
+  private stopPicker() {
+    this.picker?.stop();
+    this.picker = null;
   }
 
   private handleEvent = (e: Event) => {
@@ -65,7 +87,7 @@ export class BlurManager {
         break;
       }
       case 'mimik-blur:start-picker':
-        this.picker.start(() => this.picker.stop());
+        this.startPicker();
         break;
       case 'mimik-blur:reset':
         this.detector.unblurAll();

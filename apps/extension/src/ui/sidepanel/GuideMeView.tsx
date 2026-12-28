@@ -4,13 +4,14 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, TriangleAlert } from 'luci
 import { useCallback, useEffect, useState } from 'react';
 import { browser, i18n } from '#imports';
 import { stepRequiresManual } from '@/core/guideme/manual';
-import type { GuideMeSession } from '@/core/guideme/session';
-import { BLOCKED_KEY, SESSION_KEY } from '@/core/guideme/session';
+import type { GuideMeRepair, GuideMeSession } from '@/core/guideme/session';
+import { BLOCKED_KEY, REPAIR_KEY, SESSION_KEY } from '@/core/guideme/session';
 import { actionSteps } from '@/core/guides/blocks';
 import { getGuide } from '@/core/guides/service';
 import type { Guide, Screenshot, Step } from '@/core/guides/types';
 import { sendMessage } from '@/lib/messaging';
 import { ExitConfirmation } from './ExitConfirmation';
+import { GuideMeRepairPanel } from './GuideMeRepairPanel';
 
 interface GuideMeViewProps {
   guideId: string;
@@ -30,6 +31,7 @@ export function GuideMeView({ guideId, onExit, onComplete }: GuideMeViewProps) {
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [blockedStepIndex, setBlockedStepIndex] = useState<number | null>(null);
+  const [repair, setRepairState] = useState<GuideMeRepair | null>(null);
 
   const loadGuide = useCallback(async () => {
     const result = await getGuide(guideId);
@@ -50,6 +52,11 @@ export function GuideMeView({ guideId, onExit, onComplete }: GuideMeViewProps) {
       if (changes[BLOCKED_KEY]) {
         setBlockedStepIndex((changes[BLOCKED_KEY].newValue as number | null) ?? null);
       }
+      if (changes[REPAIR_KEY]) {
+        const next = (changes[REPAIR_KEY].newValue as GuideMeRepair | null) ?? null;
+        setRepairState(next);
+        if (next === 'retaken' || next === 'kept') void loadGuide();
+      }
       if (!changes[SESSION_KEY]) return;
       const session = changes[SESSION_KEY].newValue as GuideMeSession | null;
       if (!session) return;
@@ -62,13 +69,14 @@ export function GuideMeView({ guideId, onExit, onComplete }: GuideMeViewProps) {
 
     browser.storage.local.onChanged.addListener(handler);
     return () => browser.storage.local.onChanged.removeListener(handler);
-  }, [guideId, onComplete]);
+  }, [guideId, onComplete, loadGuide]);
 
   useEffect(() => {
-    browser.storage.local.get([SESSION_KEY, BLOCKED_KEY]).then((result: Record<string, unknown>) => {
+    browser.storage.local.get([SESSION_KEY, BLOCKED_KEY, REPAIR_KEY]).then((result: Record<string, unknown>) => {
       const session = result[SESSION_KEY] as GuideMeSession | null;
       if (session?.active) setActiveStepIndex(session.activeStepIndex);
       setBlockedStepIndex((result[BLOCKED_KEY] as number | null) ?? null);
+      setRepairState((result[REPAIR_KEY] as GuideMeRepair | null) ?? null);
     });
   }, []);
 
@@ -143,11 +151,13 @@ export function GuideMeView({ guideId, onExit, onComplete }: GuideMeViewProps) {
             />
           )}
 
-          {(viewedIsManual || showRoadblock) && (
+          {viewedIsManual ? (
             <p className="mx-4 mb-3 flex items-start gap-2 rounded-lg bg-secondary p-3 text-[12px] leading-relaxed text-foreground">
               <TriangleAlert size={14} className="shrink-0 mt-0.5 text-accent" />
-              {viewedIsManual ? i18n.t('guideme.manualStep') : i18n.t('guideme.roadblock')}
+              {i18n.t('guideme.manualStep')}
             </p>
+          ) : (
+            <GuideMeRepairPanel repair={repair} blocked={showRoadblock} typing={viewedStep?.action === 'input'} />
           )}
 
           <div className="flex items-center justify-between px-4 pb-3">

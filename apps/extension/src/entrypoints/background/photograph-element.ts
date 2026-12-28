@@ -1,0 +1,31 @@
+import type { ElementMeta, StoredScreenshot } from '@/core/guides/types';
+import { screenshotForElement } from '@/core/screenshot/record';
+import { captureVisibleTab } from '@/lib/browser-api/capture-visible-tab';
+import { localStorage } from '@/lib/browser-api/local-storage';
+import { withCardHidden } from './card';
+
+export async function photographElement(
+  stepId: string,
+  meta: ElementMeta,
+  tabId?: number,
+): Promise<{ screenshot: StoredScreenshot; src: string }> {
+  const { targetColor } = await localStorage.get(['targetColor']);
+  const src = await withCardHidden(tabId, () => captureVisibleTab('jpeg', 90));
+  const blob = await fetch(src).then((r) => r.blob());
+  const img = await createImageBitmap(blob);
+  const { width, height } = img;
+  img.close();
+  const screenshot = screenshotForElement(
+    {
+      id: crypto.randomUUID(),
+      stepId,
+      blob,
+      mimeType: 'image/jpeg',
+      width,
+      height,
+      targetColor: targetColor as string,
+    },
+    meta,
+  );
+  return { screenshot, src };
+}

@@ -58,6 +58,13 @@ library:
 guideme:
   live: "即時"
   roadblock: "在頁面上找不到這個步驟。請自行完成後繼續。"
+  pickElement: "重新選取元素"
+  picking: "點擊頁面上正確的元素"
+  pickingField: "點擊頁面上正確的欄位"
+  repairRetaken: "步驟已修復，並更新了截圖。請檢查截圖中是否有私人資訊。"
+  repairKept: "步驟已修復，保留原本的截圖。"
+  repairFailed: "Mimik 無法使用這個元素。請試試其他元素。"
+  repairNoPage: "Mimik 無法在這個分頁中使用。請開啟該步驟的頁面後再試一次。"
   manualStep: "編輯過的步驟無法偵測。完成後請點擊「下一步」。"
   stepOf: "第 $1 步，共 $2 步"
   noDescription: "沒有說明"

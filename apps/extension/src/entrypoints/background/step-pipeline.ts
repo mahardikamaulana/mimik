@@ -13,15 +13,12 @@ import {
   updateStepInputValue,
 } from '@/core/guides/service';
 import type { ElementMeta } from '@/core/guides/types';
-import { screenshotForElement } from '@/core/screenshot/record';
-import { captureVisibleTab } from '@/lib/browser-api/capture-visible-tab';
-import { localStorage } from '@/lib/browser-api/local-storage';
 import type { CaptureStepData, CaptureStepResponse } from '@/lib/messaging';
 import { getActor } from './actor';
 import { aimFor } from './aim-for';
-import { withCardHidden } from './card';
 import { cardFeed } from './card-feed';
 import { describeDomStep } from './describe-dom-step';
+import { photographElement } from './photograph-element';
 import { flushNarrationForStep, getVoiceUpdate } from './voice';
 
 interface Shot {
@@ -31,28 +28,12 @@ interface Shot {
 
 async function takeScreenshot(stepId: string, meta: ElementMeta, tabId?: number): Promise<Shot> {
   try {
-    const { targetColor } = await localStorage.get(['targetColor']);
     cardFeed.setBusy(true);
     cardFeed.setProgress(90, 250);
-    const dataUrl = await withCardHidden(tabId, () => captureVisibleTab('jpeg', 90));
-    const blob = await fetch(dataUrl).then((r) => r.blob());
-    const img = await createImageBitmap(blob);
-    cardFeed.setPrint({ src: dataUrl, aim: aimFor(meta, img) });
-    const screenshot = screenshotForElement(
-      {
-        id: crypto.randomUUID(),
-        stepId,
-        blob,
-        mimeType: 'image/jpeg',
-        width: img.width,
-        height: img.height,
-        targetColor: targetColor as string,
-      },
-      meta,
-    );
-    img.close();
+    const { screenshot, src } = await photographElement(stepId, meta, tabId);
+    cardFeed.setPrint({ src, aim: aimFor(meta, screenshot) });
     await saveScreenshot(screenshot);
-    return { id: screenshot.id, src: dataUrl };
+    return { id: screenshot.id, src };
   } catch (err) {
     logger.warn('Screenshot capture failed', err);
     return { src: '' };

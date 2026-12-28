@@ -1,13 +1,8 @@
-import { i18n } from '#imports';
-import { REDACT_ATTR } from '@/core/blur/redactor';
-import { PICKED_CLASS } from '@/core/blur/styles';
 import { isMimikElement } from '@/core/capture/dom/element-utils';
 import { createOverlayRoot } from '@/core/capture/dom/overlay-root';
 import { svgElement } from '@/core/capture/dom/svg-element';
 import { HoverRing } from '@/lib/hover-ring';
-import { followTheme } from '@/page-ui/follow-theme';
-
-const RING_COLOR = '#7C3AED';
+import { followTheme } from './follow-theme';
 
 const STYLES = `
   :host {
@@ -62,15 +57,27 @@ const STYLES = `
   }
 `;
 
+export interface ElementPickerOptions {
+  color: string;
+  hint: string;
+  closeLabel: string;
+  closeOnEscape?: boolean;
+  targetOf: (event: Event) => HTMLElement | null;
+  onPick: (target: HTMLElement, event: MouseEvent) => void;
+  onClose: () => void;
+}
+
 export class ElementPicker {
   private host: HTMLElement | null = null;
-  private ring = new HoverRing(RING_COLOR);
+  private ring: HoverRing;
   private listeners: [string, EventListener, AddEventListenerOptions][] = [];
-  private onDone: (() => void) | null = null;
   private stopTheme: (() => void) | null = null;
 
-  start(onDone: () => void) {
-    this.onDone = onDone;
+  constructor(private options: ElementPickerOptions) {
+    this.ring = new HoverRing(options.color);
+  }
+
+  start() {
     this.mount();
     this.listeners = [
       ['click', this.onClick.bind(this), { capture: true }],
@@ -81,6 +88,7 @@ export class ElementPicker {
       ['mouseover', this.onMouseOver.bind(this), { capture: true, passive: true }],
       ['mouseout', this.onMouseOut.bind(this), { capture: true, passive: true }],
     ];
+    if (this.options.closeOnEscape) this.listeners.push(['keydown', this.onKeydown.bind(this), { capture: true }]);
     for (const [event, handler, opts] of this.listeners) {
       window.addEventListener(event, handler, opts);
     }
@@ -112,13 +120,13 @@ export class ElementPicker {
       svgElement(
         '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>',
       ),
-      ` ${i18n.t('blurPanel.selectElements')}`,
+      ` ${this.options.hint}`,
     );
     bar.append(left);
     const doneBtn = document.createElement('button');
     doneBtn.className = 'bar-done';
-    doneBtn.textContent = i18n.t('blurPanel.done');
-    doneBtn.addEventListener('click', () => this.onDone?.());
+    doneBtn.textContent = this.options.closeLabel;
+    doneBtn.addEventListener('click', () => this.options.onClose());
     bar.appendChild(doneBtn);
     shadow.appendChild(bar);
     this.stopTheme = followTheme(bar);
@@ -132,28 +140,23 @@ export class ElementPicker {
   }
 
   private onClick(e: Event) {
-    const raw = (e as MouseEvent).target;
-    if (!raw || !(raw instanceof HTMLElement)) return;
-    if (isMimikElement(raw)) return;
+    if (e.target instanceof Element && isMimikElement(e.target)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    this.toggleBlur(raw);
+    const target = this.options.targetOf(e);
+    if (target) this.options.onPick(target, e as MouseEvent);
   }
 
-  private toggleBlur(el: HTMLElement) {
-    if (el.classList.contains(PICKED_CLASS)) {
-      el.classList.remove(PICKED_CLASS);
-      el.removeAttribute(REDACT_ATTR);
-    } else {
-      el.classList.add(PICKED_CLASS);
-      el.setAttribute(REDACT_ATTR, 'manual');
-    }
+  private onKeydown(e: Event) {
+    if ((e as KeyboardEvent).key !== 'Escape') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    this.options.onClose();
   }
 
   private onMouseOver(e: Event) {
-    const raw = (e as MouseEvent).target;
-    if (!raw || !(raw instanceof HTMLElement) || isMimikElement(raw)) return;
-    this.ring.show(raw);
+    const target = this.options.targetOf(e);
+    if (target) this.ring.show(target);
   }
 
   private onMouseOut() {

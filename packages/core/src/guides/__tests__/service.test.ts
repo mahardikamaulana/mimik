@@ -34,16 +34,18 @@ import {
   getGuide,
   getGuides,
   getStarredGuides,
+  getStepsByGuide,
   getTrashedGuides,
   permanentlyDeleteGuide,
   reorderSteps,
+  repairStep,
   replaceGuideHost,
   softDeleteGuide,
   toggleStar,
   updateGuideDescription,
   updateGuideTitle,
 } from '../service';
-import type { Guide, Screenshot, Step } from '../types';
+import type { ElementMeta, Guide, Screenshot, Step } from '../types';
 
 function makeStep(overrides: Partial<Step> & { id: string; guideId: string }): Step {
   return {
@@ -403,6 +405,58 @@ describe('getGuides', () => {
     const guides = await getGuides();
 
     expect(guides.map((g) => g.id)).toEqual(['g2', 'g1']);
+  });
+});
+
+describe('repairStep', () => {
+  const elementMeta = { cssSelector: '#new' } as unknown as ElementMeta;
+
+  it('swaps the element, address and screenshot but keeps what the author wrote', async () => {
+    await seedGuide('g-repair', { stepIds: ['r1'], updatedAt: 100 });
+    await db.screenshots.add(makeScreenshot({ id: 'old-shot', stepId: 'r1' }));
+    await db.steps.add(
+      makeStep({
+        id: 'r1',
+        guideId: 'g-repair',
+        description: 'My words',
+        descriptionSource: 'manual',
+        screenshotId: 'old-shot',
+      }),
+    );
+
+    await repairStep('r1', { elementMeta, url: 'https://new.test/' }, makeScreenshot({ id: 'new-shot', stepId: 'r1' }));
+
+    expect(await db.steps.get('r1')).toMatchObject({
+      description: 'My words',
+      descriptionSource: 'manual',
+      elementMeta,
+      url: 'https://new.test/',
+      screenshotId: 'new-shot',
+    });
+    expect(await db.screenshots.get('old-shot')).toBeDefined();
+    expect((await db.guides.get('g-repair'))!.updatedAt).toBeGreaterThan(100);
+    expect(broadcastMessages).toContainEqual({ type: 'mutated' });
+  });
+
+  it('writes nothing for a step that is gone', async () => {
+    const shot = makeScreenshot({ id: 'orphan-shot', stepId: 'gone' });
+    expect(await repairStep('gone', { elementMeta, url: '' }, shot)).toBeNull();
+    expect(await db.screenshots.get('orphan-shot')).toBeUndefined();
+  });
+});
+
+describe('getStepsByGuide', () => {
+  it('groups steps by guide in guide order, whatever order they were written in', async () => {
+    await db.steps.bulkAdd([
+      makeStep({ id: 'by-a2', guideId: 'by-a', index: 1 }),
+      makeStep({ id: 'by-b1', guideId: 'by-b', index: 0 }),
+      makeStep({ id: 'by-a1', guideId: 'by-a', index: 0 }),
+    ]);
+
+    const byGuide = await getStepsByGuide();
+
+    expect(byGuide.get('by-a')?.map((step) => step.id)).toEqual(['by-a1', 'by-a2']);
+    expect(byGuide.get('by-b')?.map((step) => step.id)).toEqual(['by-b1']);
   });
 });
 

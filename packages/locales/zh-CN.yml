@@ -58,6 +58,13 @@ library:
 guideme:
   live: 实时
   roadblock: "在页面上找不到此步骤。请手动完成以继续。"
+  pickElement: "重新选择元素"
+  picking: "点击页面上正确的元素"
+  pickingField: "点击页面上正确的输入框"
+  repairRetaken: "步骤已修复，并更新了截图。请检查截图中是否有隐私信息。"
+  repairKept: "步骤已修复，保留原有截图。"
+  repairFailed: "Mimik 无法使用该元素。请尝试其他元素。"
+  repairNoPage: "Mimik 无法在此标签页中使用。请打开该步骤的页面后重试。"
   manualStep: "已编辑的步骤无法自动检测。完成后请点击“下一步”。"
   stepOf: "第 $1 步，共 $2 步"
   noDescription: 无描述

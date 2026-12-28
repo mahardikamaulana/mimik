@@ -44,6 +44,7 @@ import { getActor, getStateUpdate, initActor, initActorFallback, waitUntilReady 
 import { showStepBadge } from './badge';
 import { cardFeed } from './card-feed';
 import { syncCardPopup } from './card-popup';
+import { handleRepairStep, startPicking } from './guide-me-repair';
 import { generateGuideMetaOnStop } from './guide-meta';
 import { registerNavigationListeners } from './navigation';
 import { pauseCapture, resumeFromPause, whenPauseSettled } from './pause';
@@ -420,6 +421,10 @@ export default defineBackground(() => {
     await cancelSession();
     return { cancelled: true };
   });
+
+  onMessage('guideMePickElement', async () => ({ picking: await startPicking() }));
+
+  onMessage('guideMeRepairStep', async ({ data, sender }) => ({ repaired: await handleRepairStep(data, sender.tab) }));
 
   onMessage('guideMeGoTo', async ({ data }) => {
     const sessionData = await localStorage.get(['guideMeSession']);

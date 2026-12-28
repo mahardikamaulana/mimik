@@ -161,6 +161,8 @@ https://github.com/user-attachments/assets/ce797986-56d1-4f72-b149-17463684cdd7
 
 Replay any guide live on a real page. Mimik highlights the next element to click, tracks your progress step by step, and advances automatically as you interact. Perfect for onboarding teammates or walking through a process yourself.
 
+If a page has changed and Mimik can't find a step, pick the right element on the page and the step is repaired in place, with a new screenshot and your description kept. The version from before the repair stays in the guide's history.
+
 https://github.com/user-attachments/assets/8df5662f-e5e1-4a79-9c84-6f38becc4d03
 
 <div align="right">

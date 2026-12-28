@@ -36,6 +36,7 @@ export const updateStepInputValue: GuideStore['updateStepInputValue'] = (...args
 export const markReplayUnconfirmed: GuideStore['markReplayUnconfirmed'] = (...args) =>
   store.markReplayUnconfirmed(...args);
 export const updateStepCapture: GuideStore['updateStepCapture'] = (...args) => store.updateStepCapture(...args);
+export const repairStep: GuideStore['repairStep'] = (...args) => store.repairStep(...args);
 export const getStepsForGuide: GuideStore['getStepsForGuide'] = (...args) => store.getStepsForGuide(...args);
 export const getStepsByGuide: GuideStore['getStepsByGuide'] = (...args) => store.getStepsByGuide(...args);
 export const findExistingStepIds: GuideStore['findExistingStepIds'] = (...args) => store.findExistingStepIds(...args);

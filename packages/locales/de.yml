@@ -58,6 +58,13 @@ library:
 guideme:
   manualStep: "Bearbeitete Schritte werden nicht erkannt. Klicke auf Weiter, wenn du fertig bist."
   roadblock: "Dieser Schritt ist auf der Seite nicht zu finden. Führe ihn selbst aus, um weiterzumachen."
+  pickElement: "Element neu auswählen"
+  picking: "Klicke auf das richtige Element auf der Seite"
+  pickingField: "Klicke auf das richtige Feld auf der Seite"
+  repairRetaken: "Schritt mit neuem Screenshot repariert. Prüfe ihn auf private Daten."
+  repairKept: "Schritt repariert. Der alte Screenshot bleibt erhalten."
+  repairFailed: "Mimik kann dieses Element nicht verwenden. Versuche ein anderes."
+  repairNoPage: "Mimik funktioniert in diesem Tab nicht. Öffne die Seite des Schritts und versuche es erneut."
   live: Live
   stepOf: "Schritt $1 von $2"
   noDescription: Keine Beschreibung

@@ -21,6 +21,7 @@ import type { StepAction } from '@/core/capture/step-action';
 import { DEFAULT_TARGET_COLOR } from '@/core/screenshot/types';
 import { localStorage } from '@/lib/browser-api/local-storage';
 import { HoverRing } from '@/lib/hover-ring';
+import { waitForPaint } from '@/lib/wait-for-paint';
 import { InputSession } from './input-session';
 import { isRecordableKey } from './is-recordable-key';
 import { watchPageReaction } from './page-reaction';
@@ -29,7 +30,6 @@ import { PressHold } from './press-hold';
 const REPEAT_CLICK_MS = 300;
 const MAC = /Mac/i.test(navigator.platform);
 const DRAG_MIN_PX = 30;
-const PAINT_FRAMES = 3;
 const CAPTURE_BUDGET_MS = 2500;
 const EMBED_TAGS = new Set(['IFRAME', 'EMBED', 'OBJECT']);
 const EMBED_SELECTOR = 'iframe, embed, object';
@@ -41,17 +41,6 @@ function focusInEmbed(): boolean {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function waitForPaint(): Promise<void> {
-  return new Promise((resolve) => {
-    let remaining = PAINT_FRAMES;
-    const tick = () => {
-      if (--remaining <= 0) resolve();
-      else requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
 }
 
 let lastClickTarget: Element | null = null;

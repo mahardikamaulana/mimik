@@ -71,6 +71,12 @@ function createTabMessageHandler(
         sendResponse({ stopped: true });
         return true;
 
+      case TabMessage.GUIDEME_PICK:
+        if (window.self !== window.top) return false;
+        guideMe.startPicking();
+        sendResponse({ picking: true });
+        return true;
+
       case TabMessage.CAPTURE_NOW:
         if (window.self !== window.top) return false;
         session.captureNow();

@@ -58,6 +58,13 @@ library:
 guideme:
   live: "실시간"
   roadblock: "페이지에서 이 단계를 찾을 수 없어요. 직접 진행한 뒤 계속해 주세요."
+  pickElement: "요소 다시 선택"
+  picking: "페이지에서 올바른 요소를 클릭해 주세요"
+  pickingField: "페이지에서 올바른 입력란을 클릭해 주세요"
+  repairRetaken: "새 스크린샷으로 단계를 복구했어요. 개인 정보가 보이지 않는지 확인해 주세요."
+  repairKept: "단계를 복구했어요. 스크린샷은 이전 그대로예요."
+  repairFailed: "이 요소는 사용할 수 없어요. 다른 요소를 선택해 주세요."
+  repairNoPage: "이 탭에서는 Mimik을 사용할 수 없어요. 단계의 페이지를 열고 다시 시도해 주세요."
   manualStep: "편집한 단계는 감지할 수 없어요. 직접 진행한 뒤 '다음'을 클릭해 주세요."
   stepOf: "$2단계 중 $1단계"
   noDescription: "설명 없음"

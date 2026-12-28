@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { findElement } from '@/core/guideme/finder';
-import { MANUAL_KEY, SESSION_KEY, STEP_KEY } from '@/core/guideme/session';
+import { BLOCKED_KEY, MANUAL_KEY, REPAIR_KEY, SESSION_KEY, STEP_KEY } from '@/core/guideme/session';
 import type { ElementMeta, Step } from '@/core/guides/types';
 import { sendMessage } from '@/lib/messaging';
 import { GuideMeController } from '../content';
@@ -56,6 +56,124 @@ async function startOn(step: Step, target: HTMLElement) {
   await vi.waitFor(() => expect(showSpy).toHaveBeenCalled());
   return controller;
 }
+
+describe('GuideMeController repair', () => {
+  let controller: GuideMeController;
+  let pageClicks: Mock<() => void>;
+  let button: HTMLButtonElement;
+
+  const click = (el: Element) =>
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, cancelable: true }));
+  const repairs = () => vi.mocked(sendMessage).mock.calls.filter(([name]) => name === 'guideMeRepairStep');
+  const repairState = async () => (await fakeBrowser.storage.local.get(REPAIR_KEY))[REPAIR_KEY];
+
+  async function pickOn(step: Step) {
+    vi.mocked(findElement).mockReturnValue({ element: null } as ReturnType<typeof findElement>);
+    await fakeBrowser.storage.local.set({
+      [SESSION_KEY]: { guideId: 'guide-1', activeStepIndex: 0, totalSteps: 2, active: true },
+      [STEP_KEY]: step,
+      [REPAIR_KEY]: 'picking',
+    });
+    controller = new GuideMeController();
+    await vi.waitFor(() => expect(findElement).toHaveBeenCalled());
+    controller.startPicking();
+  }
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await fakeBrowser.storage.local.clear();
+    document.body.innerHTML = '';
+    button = document.createElement('button');
+    pageClicks = vi.fn<() => void>();
+    button.addEventListener('click', pageClicks);
+    document.body.append(button);
+  });
+
+  afterEach(() => controller.dispose());
+
+  it('sends the picked element without letting the click reach the page', async () => {
+    await pickOn(inputStep({ action: 'click' }));
+    vi.mocked(findElement).mockReturnValue({ element: button } as unknown as ReturnType<typeof findElement>);
+
+    click(button);
+
+    await vi.waitFor(() => expect(repairs()).toHaveLength(1));
+    expect(repairs()[0]![1]).toMatchObject({ stepId: 'step-1', elementMeta: { tag: 'button' } });
+    expect(pageClicks).not.toHaveBeenCalled();
+  });
+
+  it('refuses an element it could not find again', async () => {
+    await pickOn(inputStep({ action: 'click' }));
+
+    click(button);
+
+    await vi.waitFor(async () => expect(await repairState()).toBe('failed'));
+    expect(repairs()).toHaveLength(0);
+  });
+
+  it('only accepts a field on a typing step', async () => {
+    const field = document.createElement('input');
+    document.body.append(field);
+    await pickOn(inputStep());
+    vi.mocked(findElement).mockReturnValue({ element: field } as unknown as ReturnType<typeof findElement>);
+
+    click(button);
+    expect(pageClicks).not.toHaveBeenCalled();
+    click(field);
+
+    await vi.waitFor(() => expect(repairs()).toHaveLength(1));
+    expect(repairs()[0]![1]).toMatchObject({ elementMeta: { tag: 'input' } });
+  });
+
+  it('gives the page back on Escape', async () => {
+    await pickOn(inputStep({ action: 'click' }));
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+
+    await vi.waitFor(async () => expect(await repairState()).not.toBe('picking'));
+    await vi.waitFor(() => {
+      click(button);
+      expect(pageClicks).toHaveBeenCalled();
+    });
+    expect(repairs()).toHaveLength(0);
+  });
+
+  it('gives the page back when the walkthrough ends mid-pick', async () => {
+    await pickOn(inputStep({ action: 'click' }));
+
+    await fakeBrowser.storage.local.set({ [SESSION_KEY]: null, [STEP_KEY]: null });
+
+    await vi.waitFor(() => {
+      click(button);
+      expect(pageClicks).toHaveBeenCalled();
+    });
+    expect(repairs()).toHaveLength(0);
+  });
+
+  it('never reports a step as missing from a background tab', async () => {
+    vi.useFakeTimers();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    try {
+      vi.mocked(findElement).mockReturnValue({ element: null } as ReturnType<typeof findElement>);
+      await fakeBrowser.storage.local.set({
+        [SESSION_KEY]: { guideId: 'guide-1', activeStepIndex: 0, totalSteps: 2, active: true },
+        [STEP_KEY]: inputStep(),
+      });
+      controller = new GuideMeController();
+      const blocked = async () => (await fakeBrowser.storage.local.get(BLOCKED_KEY))[BLOCKED_KEY];
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(await blocked()).toBeUndefined();
+
+      hidden.mockReturnValue(false);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(await blocked()).toBe(0);
+    } finally {
+      hidden.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+});
 
 describe('GuideMeController typing steps', () => {
   beforeEach(async () => {
