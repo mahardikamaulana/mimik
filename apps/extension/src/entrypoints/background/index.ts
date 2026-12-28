@@ -148,13 +148,13 @@ async function discardRecording() {
   return { discarded: true };
 }
 
-async function captureNow(wholePage = false): Promise<boolean> {
+async function captureNow(wholePage = false): Promise<string | null> {
   await waitUntilReady();
-  if (getStateUpdate().state !== CaptureState.RECORDING) return false;
+  if (getStateUpdate().state !== CaptureState.RECORDING) return null;
   const tab = await getActiveTab();
-  if (!tab?.id) return false;
-  await sendMessageToTab(tab.id, { type: TabMessage.CAPTURE_NOW, wholePage });
-  return true;
+  if (!tab?.id) return null;
+  const reply = await sendMessageToTab(tab.id, { type: TabMessage.CAPTURE_NOW, wholePage });
+  return (reply as { stepId?: string | null } | undefined)?.stepId ?? null;
 }
 
 async function startGuideMe(guideId: string) {

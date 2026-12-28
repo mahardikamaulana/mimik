@@ -79,8 +79,7 @@ function createTabMessageHandler(
 
       case TabMessage.CAPTURE_NOW:
         if (window.self !== window.top) return false;
-        session.captureNow(msg.wholePage === true);
-        sendResponse({ queued: session.isActive });
+        void session.captureNow(msg.wholePage === true).then((stepId) => sendResponse({ stepId }));
         return true;
 
       case TabMessage.START_BLUR:

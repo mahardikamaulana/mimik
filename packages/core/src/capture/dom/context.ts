@@ -32,8 +32,11 @@ const SEMANTIC_CONTAINERS = new Set([
 const INTERACTIVE_SELECTOR =
   'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="checkbox"], [role="radio"], [tabindex]:not([tabindex="-1"])';
 
+const FIELD_SELECTOR = 'input:not([type="hidden"]), select, textarea, [role="tab"][aria-selected="true"]';
+
 const MAX_WALK_UP = 3;
 const MAX_SIBLINGS = 10;
+const MAX_ON_SCREEN = 20;
 const MAX_NAME_LENGTH = 80;
 
 const DECORATION_EDGES = /^[\p{So}\p{Co}\s]+|[\p{So}\p{Co}\s]+$/gu;
@@ -167,6 +170,23 @@ function collectSiblings(el: Element, container: Element | null): SiblingElement
   return result;
 }
 
+function isOnScreen(el: Element): boolean {
+  const { top, left, bottom, right, width, height } = el.getBoundingClientRect();
+  return width > 0 && height > 0 && bottom > 0 && right > 0 && top < innerHeight && left < innerWidth;
+}
+
+function collectOnScreen(): SiblingElement[] {
+  const result: SiblingElement[] = [];
+  for (const el of document.querySelectorAll(FIELD_SELECTOR)) {
+    if (result.length >= MAX_ON_SCREEN) break;
+    if (el.closest('[data-mimik-ignore]') || !isOnScreen(el)) continue;
+    const name = getAccessibleName(el);
+    if (!name) continue;
+    result.push({ tag: el.tagName.toLowerCase(), role: attr(el, 'role'), name, value: getElementValue(el) });
+  }
+  return result;
+}
+
 export function extractDOMContext(el: HTMLElement, action: string): DOMContext {
   const container = findContainer(el);
   const containerEl = container
@@ -177,7 +197,7 @@ export function extractDOMContext(el: HTMLElement, action: string): DOMContext {
     page: { title: document.title, path: location.pathname },
     container,
     heading: findNearestHeading(el),
-    siblings: collectSiblings(el, containerEl),
+    siblings: el === document.body ? collectOnScreen() : collectSiblings(el, containerEl),
     target: {
       tag: el.tagName.toLowerCase(),
       role: attr(el, 'role'),
@@ -203,7 +223,7 @@ export function serializeDOMContext(ctx: DOMContext): string {
 
   if (ctx.siblings.length > 0) {
     lines.push(
-      `Siblings: ${ctx.siblings
+      `${ctx.target.tag === 'body' ? 'On screen' : 'Siblings'}: ${ctx.siblings
         .map((s) => {
           const name = s.name ? ` "${s.name}"` : '';
           const val = s.value ? ` [${s.value}]` : '';

@@ -15,6 +15,7 @@ vi.mock('@/lib/browser-api/create-tab', () => ({ createTab: mocks.createTab }));
 vi.mock('@/lib/browser-api/get-active-tab', () => ({ getActiveTab: mocks.activeTab }));
 
 import {
+  clearStepAiPending,
   createGuide,
   createStep,
   getGuide,
@@ -104,6 +105,22 @@ describe('MCP tools', () => {
     finishNaming();
     await updated;
     expect((await getGuide(guideId))?.guide.title).toBe('Chosen title');
+  });
+
+  it('keeps the text it is given when Mimik is still writing its own', async () => {
+    const stepId = `${guideId}-1`;
+    await createStep({ ...step(stepId, 0), action: 'capture', aiPending: true });
+    actions.capturePage.mockResolvedValue(stepId);
+    Object.assign(mocks.state, { state: 'RECORDING', currentGuideId: guideId });
+    await tools.capture_screen({ description: 'Check the price' });
+    await clearStepAiPending(stepId, 'Automatic text');
+    expect((await getGuide(guideId))?.steps[0]?.description).toBe('Check the price');
+  });
+
+  it('refuses to capture while paused', async () => {
+    Object.assign(mocks.state, { state: 'PAUSED', currentGuideId: guideId });
+    await expect(tools.capture_screen({})).rejects.toThrow('paused');
+    expect(actions.capturePage).not.toHaveBeenCalled();
   });
 
   it('will not trash the guide being recorded or start a second recording', async () => {

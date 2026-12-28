@@ -56,9 +56,12 @@ export const MCP_TOOLS = {
     input: z.object({}),
   },
   capture_screen: {
-    description: 'While recording, save the tab in front as a step without clicking anything.',
+    description:
+      'While recording, save the tab in front as a step without clicking anything. Returns the step id. Give description to say what the reader should look at; left out, Mimik writes one.',
     access: 'write',
-    input: z.object({}),
+    input: z.object({
+      description: z.string().trim().min(1).optional().describe('The text of the step, in the language of the guide'),
+    }),
   },
   stop_recording: {
     description: 'Finish the recording and save the guide. Returns the guide id.',

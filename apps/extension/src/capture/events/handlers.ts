@@ -46,9 +46,13 @@ function sleep(ms: number): Promise<void> {
 let lastClickTarget: Element | null = null;
 let lastClickTime = 0;
 
+function stepIdOf(result: unknown): string | null {
+  return result && typeof result === 'object' && 'stepId' in result ? String(result.stepId) : null;
+}
+
 export interface CaptureHandle {
   stop: () => Promise<void>;
-  captureNow: (wholePage?: boolean) => void;
+  captureNow: (wholePage?: boolean) => Promise<string | null>;
 }
 
 const PASSIVE_CAPTURE = { capture: true, passive: true } as const;
@@ -271,7 +275,7 @@ class CaptureController {
       const reaction = watchPageReaction();
       this.press.replay(press);
       replayClick(target, init);
-      const stepId = result && typeof result === 'object' && 'stepId' in result ? String(result.stepId) : null;
+      const stepId = stepIdOf(result);
       if (!stepId) return;
       reaction
         .then((reacted) => (reacted ? undefined : this.sink.markReplayUnconfirmed?.(stepId)))
@@ -349,16 +353,16 @@ class CaptureController {
     this.pointer = { x: pe.clientX, y: pe.clientY };
   }
 
-  captureNow(wholePage = false) {
+  captureNow(wholePage = false): Promise<string | null> {
     const point = wholePage ? undefined : (this.pointer ?? undefined);
     const pointed = point ? document.elementFromPoint(point.x, point.y) : document.activeElement;
     const raw = wholePage ? null : pointed;
     const target = raw && !isMimikElement(raw) ? findFocusableAncestor(raw) : document.body;
-    this.enqueue(
+    const task =
       target === document.body || target === document.documentElement
         ? this.capturePage()
-        : this.capture('capture', target, point),
-    );
+        : this.capture('capture', target, point);
+    return new Promise((resolve) => this.enqueue(task, (result) => resolve(stepIdOf(result))));
   }
 
   private onPointerDown(e: Event) {

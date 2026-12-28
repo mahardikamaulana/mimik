@@ -1,8 +1,10 @@
 import { isRecordableUrl } from '@/capture/recordable-tabs';
 import { isLive } from '@/core/capture/is-live';
+import { CaptureState } from '@/core/capture/machine';
 import { cancelSession, getSession } from '@/core/guideme/session';
 import { stepNumbers } from '@/core/guides/blocks';
 import {
+  clearStepAiPending,
   createSnapshot,
   deleteStep,
   getGuide,
@@ -44,7 +46,7 @@ interface McpActions {
   discardRecording: () => Promise<{ discarded: boolean }>;
   pauseRecording: () => Promise<boolean>;
   resumeRecording: () => Promise<boolean>;
-  capturePage: () => Promise<boolean>;
+  capturePage: () => Promise<string | null>;
   startGuideMe: (guideId: string) => Promise<{ started: boolean; error?: string }>;
 }
 
@@ -61,6 +63,11 @@ async function requireStep(guideId: string, stepId: string) {
   const step = found.steps.find(({ id }) => id === stepId);
   if (!step) throw new Error(`Guide ${guideId} has no step with id ${stepId}.`);
   return { ...found, step };
+}
+
+async function writeStepText(stepId: string, description: string) {
+  await clearStepAiPending(stepId);
+  await updateStepDescription(stepId, description, 'manual');
 }
 
 async function requireLive(live: boolean) {
@@ -187,9 +194,13 @@ export function createMcpTools(actions: McpActions): McpTools {
       return { result: { resumed: await actions.resumeRecording() } };
     },
 
-    capture_screen: async () => {
-      if (!(await actions.capturePage())) throw new Error('Mimik is not recording.');
-      return { result: { capturing: true } };
+    capture_screen: async ({ description }) => {
+      await waitUntilReady();
+      if (getStateUpdate().state !== CaptureState.RECORDING) throw new Error('Mimik is not recording, or is paused.');
+      const stepId = await actions.capturePage();
+      if (!stepId) throw new Error('Mimik could not confirm the capture. Check the guide before trying again.');
+      if (description) await writeStepText(stepId, description);
+      return { result: { stepId, description } };
     },
 
     stop_recording: async () => {
@@ -215,7 +226,7 @@ export function createMcpTools(actions: McpActions): McpTools {
 
     update_step: async ({ guideId, stepId, description }) => {
       await requireStep(guideId, stepId);
-      await updateStepDescription(stepId, description, 'manual');
+      await writeStepText(stepId, description);
       return { result: { stepId, description } };
     },
 

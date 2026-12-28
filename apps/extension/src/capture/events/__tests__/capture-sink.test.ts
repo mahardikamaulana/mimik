@@ -252,8 +252,9 @@ describe('capturing the screen without a click', () => {
     document.elementFromPoint = () => place('button');
     window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10, clientY: 20 }));
 
-    handle.captureNow(true);
+    const stepId = handle.captureNow(true);
     await settle();
+    expect(await stepId).toBe('step-1');
 
     expect(captured).toMatchObject([
       {
