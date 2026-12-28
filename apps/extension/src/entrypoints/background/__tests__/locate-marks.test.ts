@@ -11,7 +11,7 @@ const ROW = 20;
 
 beforeEach(() => {
   document.body.innerHTML = `<table>
-    <tr><td>Botol Minum</td><td id="bottle">60,00</td><td id="price">9.000,00</td></tr>
+    <tr><td>Botol Kaca</td><td id="bottle">60,00</td><td id="price">9.000,00</td></tr>
     <tr><td>Gelas Plastik</td><td id="cup">60,00</td><td id="hundred">100</td><td id="minus">-48,00</td></tr>
   </table><p id="total">Total: 165.000,00 (IDR)</p>
   <select id="policy"><option>Ordered quantities</option><option selected>Delivered quantities</option></select>
@@ -36,7 +36,7 @@ describe('locateMarks', () => {
     expect(await boxed({ text: '-48,00' })).toBe('minus');
   });
 
-  it.each(['0,00', '10', '60', '000,00', '9.000', '48,00', 'Botol Min', 'rahasia'])(
+  it.each(['0,00', '10', '60', '000,00', '9.000', '48,00', 'Botol Ka', 'rahasia'])(
     'does not take %s for part of another value',
     async (text) => {
       await expect(locateMarks(1, [{ text }])).rejects.toThrow('is not on this page');
