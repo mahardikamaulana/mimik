@@ -1,4 +1,5 @@
 import { REDACT_ATTR } from '../../blur/redactor';
+import { labelText } from './label-text';
 
 const SEMANTIC_SELECTOR =
   'a[href], button, input, select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"], [role="treeitem"], [role="gridcell"], [role="columnheader"], [role="combobox"], [contenteditable="true"]';
@@ -151,38 +152,27 @@ function rowLabel(el: HTMLElement): string | null {
   return text && text.length <= MAX_ROW_LABEL_LENGTH ? text : null;
 }
 
+function linkedLabel(el: HTMLElement): string | null {
+  const id = el.getAttribute('id');
+  const label =
+    (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.labels?.[0] : null) ??
+    (id ? document.querySelector<HTMLElement>(`label[for="${CSS.escape(id)}"]`) : null) ??
+    el.closest('label');
+  return label ? meaningfulLabel(labelText(label)) : null;
+}
+
 export function getFieldLabel(el: HTMLElement): string | null {
   const ariaLabel = el.getAttribute('aria-label');
   if (ariaLabel) return ariaLabel;
 
+  const linked = linkedLabel(el);
+  if (linked) return linked;
+
   const placeholder = el.getAttribute('placeholder');
   if (placeholder) return placeholder;
 
-  if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
-    const labels = el.labels;
-    if (labels && labels.length > 0) {
-      const labelText = meaningfulLabel(labels[0]!.innerText);
-      if (labelText) return labelText;
-    }
-  }
-
   const slotted = slottedLabel(el);
   if (slotted) return slotted;
-
-  const id = el.getAttribute('id');
-  if (id) {
-    const label = document.querySelector(`label[for="${CSS.escape(id)}"]`);
-    if (label) {
-      const labelText = meaningfulLabel((label as HTMLElement).innerText);
-      if (labelText) return labelText;
-    }
-  }
-
-  const parentLabel = el.closest('label');
-  if (parentLabel) {
-    const labelText = meaningfulLabel(parentLabel.innerText);
-    if (labelText) return labelText;
-  }
 
   const row = rowLabel(el);
   if (row) return row;

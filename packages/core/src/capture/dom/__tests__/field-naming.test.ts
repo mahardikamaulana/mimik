@@ -19,6 +19,24 @@ describe('naming a field when it is clicked', () => {
     expect(buildFallbackDescription('input', meta)).toContain('Customer');
   });
 
+  it('prefers the label to an example in the placeholder', () => {
+    const el = field(
+      '<label for="field">Product</label><textarea id="field" placeholder="e.g. Cheese Burger"></textarea>',
+    );
+    expect(getFieldLabel(el)).toBe('Product');
+  });
+
+  it('leaves out a help or required mark set beside the label', () => {
+    expect(getFieldLabel(field('<label for="field">Sales Price<sup>?</sup></label><input id="field">'))).toBe(
+      'Sales Price',
+    );
+    expect(getFieldLabel(field('<label for="field">Name <b>*</b><sup>?</sup></label><input id="field">'))).toBe('Name');
+  });
+
+  it('keeps a question mark that belongs to the label', () => {
+    expect(getFieldLabel(field('<label for="field">Any allergies?</label><input id="field">'))).toBe('Any allergies?');
+  });
+
   it('names a field after its row when no label is linked to it', () => {
     const el = field('<div><span><label tabindex="-1"><pre>Article</pre></label></span><input id="field"></div>');
     expect(getFieldLabel(el)).toBe('Article');

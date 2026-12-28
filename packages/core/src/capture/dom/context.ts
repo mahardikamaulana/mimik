@@ -1,5 +1,6 @@
 import { readableAction } from '../ai/readable-action';
 import { isRedactedField } from './element-utils';
+import { labelText } from './label-text';
 
 interface SiblingElement {
   tag: string;
@@ -61,14 +62,15 @@ function resolveAriaLabelledBy(el: Element): string | null {
 function getLabelForInput(el: Element): string | null {
   const id = el.id;
   if (id) {
-    const label = textOf(document.querySelector(`label[for="${CSS.escape(id)}"]`));
-    if (label) return label;
+    const label = document.querySelector<HTMLElement>(`label[for="${CSS.escape(id)}"]`);
+    const text = label && labelText(label, label.textContent ?? '');
+    if (text) return text;
   }
   const parentLabel = el.closest('label');
   if (!parentLabel) return null;
   const clone = parentLabel.cloneNode(true) as HTMLElement;
   for (const c of clone.querySelectorAll('input, select, textarea')) c.remove();
-  return textOf(clone);
+  return labelText(clone, clone.textContent ?? '') || null;
 }
 
 function visibleText(el: Element): string | null {
