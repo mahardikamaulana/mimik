@@ -1,6 +1,6 @@
 import { logger } from '@mimik/core/logger';
 import { i18n } from '#imports';
-import { extractDOMContext } from '@/core/capture/dom/context';
+import { type DOMContext, extractDOMContext } from '@/core/capture/dom/context';
 import { extractElementMeta, type FrozenRect, freezeRect } from '@/core/capture/dom/element-meta';
 import { getFieldLabel, getFieldValue, isRedactedField, isSensitiveField } from '@/core/capture/dom/element-utils';
 import { locateFrame, placeInTab } from '@/core/capture/dom/frame-placement';
@@ -17,6 +17,7 @@ export class InputSession {
   private latest: { description: string; inputValue?: string } | null = null;
   private atEvent: FrozenRect | undefined;
   private typed = false;
+  private context: DOMContext | undefined;
 
   constructor(
     guideId: string,
@@ -67,6 +68,12 @@ export class InputSession {
     this.sendLatest();
   }
 
+  settle() {
+    if (!this.typed || !this.target?.isConnected) return;
+    this.update(this.target);
+    this.context = extractDOMContext(this.target, 'input');
+  }
+
   async finalize() {
     if (!this.target || !this.stepId) return;
     const target = this.target;
@@ -81,7 +88,7 @@ export class InputSession {
     await this.sink.finalizeInputStep({
       stepId,
       elementMeta: placeInTab(elementMeta, await placement),
-      domContext: extractDOMContext(target, typed ? 'input' : 'click'),
+      domContext: this.context ?? extractDOMContext(target, typed ? 'input' : 'click'),
       typed,
     });
   }

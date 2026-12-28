@@ -177,6 +177,7 @@ class CaptureController {
     const session = this.typing;
     if (!session || session.closing) return;
     session.closing = true;
+    session.settle();
     this.enqueue(async () => {
       if (this.typing === session) this.typing = null;
       await session.finalize();
@@ -382,6 +383,7 @@ class CaptureController {
     }
     this.hovered = null;
     this.ring.dispose();
+    if (!this.typing?.closing) this.typing?.settle();
     this.queue.add(async () => this.typing?.finalize());
     return this.queue.onIdle();
   }

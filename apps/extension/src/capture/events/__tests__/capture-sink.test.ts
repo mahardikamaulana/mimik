@@ -164,6 +164,74 @@ describe('typing before the step has finished saving', () => {
   });
 });
 
+describe('the text a typing step ends up with', () => {
+  const formats = (field: HTMLElement) =>
+    field.addEventListener('input', () => {
+      const input = field as HTMLInputElement;
+      input.value = input.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+$)/g, '.');
+    });
+  const lastValue = ({ updateInputStep }: ReturnType<typeof slowSink>) => updateInputStep.mock.lastCall?.[0].inputValue;
+
+  it.each([
+    ['the field is left', (el: HTMLElement) => void el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))],
+    ['the recording stops or pauses', () => void handle.stop()],
+  ])('is what the page made of it once %s', async (_, finish) => {
+    const slow = slowSink();
+    handle = startCapture('guide-1', true, slow.sink);
+    const field = place('input');
+    formats(field);
+
+    typeInto(field, '15000');
+    await settle();
+    slow.saveNext();
+    await settle();
+    finish(field);
+    await settle();
+
+    expect((field as HTMLInputElement).value).toBe('15.000');
+    expect(lastValue(slow)).toBe('15.000');
+  });
+
+  it('is kept when the page empties the field on Enter', async () => {
+    const slow = slowSink();
+    handle = startCapture('guide-1', true, slow.sink);
+    const field = place('input') as HTMLInputElement;
+    field.addEventListener('keydown', () => {
+      field.value = '';
+    });
+
+    typeInto(field, 'hello');
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+    slow.saveNext();
+    await settle();
+    await handle.stop();
+
+    expect(lastValue(slow)).toBe('hello');
+    expect(slow.finalizeInputStep).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        domContext: expect.objectContaining({ target: expect.objectContaining({ value: 'value=hello' }) }),
+      }),
+    );
+  });
+
+  it('stays empty for a field that was only clicked', async () => {
+    const slow = slowSink();
+    handle = startCapture('guide-1', true, slow.sink);
+    const field = place('input') as HTMLInputElement;
+    field.value = 'already here';
+
+    userClick(field);
+    await settle();
+    slow.saveNext();
+    await settle();
+    await handle.stop();
+
+    expect(lastValue(slow)).toBeUndefined();
+    expect(slow.finalizeInputStep).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ typed: false }));
+  });
+});
+
 describe('startCapture against a sink that is not the extension', () => {
   it('emits steps into whatever sink it is handed', async () => {
     handle = startCapture('guide-1', true, recordingSink());
