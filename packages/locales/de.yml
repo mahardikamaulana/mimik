@@ -373,7 +373,7 @@ search:
   results: "$1 Anleitungen"
   resultsOne: "1 Anleitung"
   noMatch: "Keine Anleitung passt zu „$1“"
-  noMatchHint: "Versuche ein Wort aus dem Titel der Anleitung."
+  noMatchHint: "Versuche ein Wort aus dem Titel oder den Schritten der Anleitung oder den Namen der Website oder App."
   noGuidesYet: Noch keine Anleitungen
 
 confirmDelete:

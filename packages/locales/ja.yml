@@ -373,7 +373,7 @@ search:
   results: "$1件のガイド"
   resultsOne: "1件のガイド"
   noMatch: "「$1」に一致するガイドはありません"
-  noMatchHint: "ガイドのタイトルに含まれる語句で検索してください。"
+  noMatchHint: "ガイドのタイトルやステップに含まれる語句、またはサイト名やアプリ名で検索してください。"
   noGuidesYet: "ガイドはまだありません"
 
 confirmDelete:

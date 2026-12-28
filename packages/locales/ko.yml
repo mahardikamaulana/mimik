@@ -373,7 +373,7 @@ search:
   results: "가이드 $1개"
   resultsOne: "가이드 1개"
   noMatch: '"$1"에 해당하는 가이드가 없어요'
-  noMatchHint: "가이드 제목에 있는 단어로 검색해 보세요."
+  noMatchHint: "가이드 제목이나 단계에 있는 단어, 또는 사이트나 앱 이름으로 검색해 보세요."
   noGuidesYet: "아직 가이드가 없어요"
 
 confirmDelete:

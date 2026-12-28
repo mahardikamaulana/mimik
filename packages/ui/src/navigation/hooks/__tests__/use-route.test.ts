@@ -25,6 +25,18 @@ describe('useRoute', () => {
     expect(window.location.hash).toBe('#guide/g2');
   });
 
+  it('carries a step through the hash, then drops it from the address', () => {
+    const { result } = renderHook(() => useRoute());
+
+    act(() => {
+      navigate({ page: 'guide', guideId: 'g2', stepId: 's 1&2' });
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+
+    expect(result.current).toEqual({ page: 'guide', guideId: 'g2', stepId: 's 1&2' });
+    expect(window.location.hash).toBe('#guide/g2');
+  });
+
   it('opens a plain guide hash without copied steps', () => {
     window.history.replaceState(null, '', '/#guide/g1');
 

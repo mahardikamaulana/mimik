@@ -708,6 +708,16 @@ async function getStepsForGuide(guideId: string): Promise<Step[]> {
   return db.steps.where('guideId').equals(guideId).sortBy('index');
 }
 
+async function getStepsByGuide(): Promise<Map<string, Step[]>> {
+  const byGuide = new Map<string, Step[]>();
+  await db.steps.orderBy('index').each((step) => {
+    const steps = byGuide.get(step.guideId);
+    if (steps) steps.push(step);
+    else byGuide.set(step.guideId, [step]);
+  });
+  return byGuide;
+}
+
 async function findExistingStepIds(stepIds: readonly string[]): Promise<string[]> {
   const found = await db.steps
     .where('id')
@@ -945,6 +955,7 @@ export const dexieStore = {
   markReplayUnconfirmed,
   updateStepCapture,
   getStepsForGuide,
+  getStepsByGuide,
   findExistingStepIds,
   deleteSteps,
   deleteStep,

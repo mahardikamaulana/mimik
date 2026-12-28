@@ -109,7 +109,7 @@ export function GuideContent({
   const desc = useGuideDescription(guideId, applyDescription);
   const [dataVersion, setDataVersion] = useState(0);
   const titleRef = useRef('');
-  const appliedInitialRef = useRef(false);
+  const appliedInitialRef = useRef<string | undefined>(undefined);
   const appliedCopiedRef = useRef<GuideContentProps['copied']>(undefined);
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
   const dismissCopiedNotice = useCallback(() => setCopiedNotice(null), []);
@@ -255,9 +255,11 @@ export function GuideContent({
   }, [editing, historyOpen]);
 
   useEffect(() => {
-    if (appliedInitialRef.current || !data || !initialStepId) return;
-    if (!data.screenshots.has(initialStepId)) return;
-    appliedInitialRef.current = true;
+    if (!initialStepId) appliedInitialRef.current = undefined;
+    if (!data || !initialStepId || appliedInitialRef.current === initialStepId) return;
+    if (!data.steps.some((step) => step.id === initialStepId)) return;
+    if (initialTool && !data.screenshots.has(initialStepId)) return;
+    appliedInitialRef.current = initialStepId;
     scrollToStep(initialStepId);
     if (initialTool) {
       setEditingStepId(initialStepId);

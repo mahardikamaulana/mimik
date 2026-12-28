@@ -7,9 +7,12 @@ function parseHash(hash: string): Route {
     const [guideId, query] = h.slice(6).split('?');
     const params = new URLSearchParams(query);
     const copied = params.get('copied');
-    if (guideId && copied) {
+    const stepId = params.get('step');
+    if (guideId && (copied || stepId)) {
       window.history.replaceState(null, '', `${window.location.pathname}#guide/${guideId}`);
-      return { page: 'guide', guideId, copied: { stepIds: copied.split(','), from: params.get('from') ?? '' } };
+      if (stepId) return { page: 'guide', guideId, stepId };
+      if (copied)
+        return { page: 'guide', guideId, copied: { stepIds: copied.split(','), from: params.get('from') ?? '' } };
     }
     if (guideId) return { page: 'guide', guideId };
   }

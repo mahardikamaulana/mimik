@@ -373,7 +373,7 @@ search:
   results: "$1 个指南"
   resultsOne: "1 个指南"
   noMatch: "没有与“$1”匹配的指南"
-  noMatchHint: "试试指南标题中的某个词。"
+  noMatchHint: "试试指南标题或步骤中的某个词，或网站、应用的名称。"
   noGuidesYet: 暂无指南
 
 confirmDelete:

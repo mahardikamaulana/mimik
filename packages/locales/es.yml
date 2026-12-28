@@ -373,7 +373,7 @@ search:
   results: "$1 guías"
   resultsOne: "1 guía"
   noMatch: "Ninguna guía coincide con «$1»"
-  noMatchHint: "Prueba con una palabra del título de la guía."
+  noMatchHint: "Prueba con una palabra del título o de los pasos de la guía, o con el sitio o la aplicación."
   noGuidesYet: No hay guías todavía
 
 confirmDelete:

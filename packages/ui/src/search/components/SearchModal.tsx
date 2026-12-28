@@ -1,6 +1,6 @@
 import { i18n } from '@mimik/core/env';
-import { getGuides } from '@mimik/core/guides/service';
-import type { Guide, Screenshot } from '@mimik/core/guides/types';
+import { getGuides, getStepsByGuide } from '@mimik/core/guides/service';
+import type { Guide, Screenshot, Step } from '@mimik/core/guides/types';
 import { Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MascotIcon } from '../../common/components/MascotIcon';
@@ -8,8 +8,11 @@ import { Dialog, DialogPortal } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { loadCardData } from '../../library/lib/load-card-data';
 import type { GuidePlace } from '../../library/types';
+import { guideHash } from '../../navigation/lib/guide-hash';
 import { navigate } from '../../navigation/lib/navigate';
 import { useFullview } from '../../stores/use-fullview';
+import { matchGuides } from '../lib/match-guides';
+import type { GuideMatch } from '../types';
 import { SearchResults } from './SearchResults';
 
 const RECENT = 5;
@@ -20,18 +23,23 @@ export function SearchModal() {
     searchOpen: open,
     setSearchOpen,
     toggleSearch,
+    scrollToStep,
   } = useFullview((s) => ({
     searchOpen: s.searchOpen,
     setSearchOpen: s.setSearchOpen,
     toggleSearch: s.toggleSearch,
+    scrollToStep: s.scrollToStep,
   }));
 
   const [query, setQuery] = useState('');
   const [guides, setGuides] = useState<Guide[] | null>(null);
+  const [stepsByGuide, setStepsByGuide] = useState<Map<string, Step[]> | null>(null);
   const [thumbnails, setThumbnails] = useState(new Map<string, Screenshot>());
   const [places, setPlaces] = useState(new Map<string, GuidePlace>());
   const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const typed = query.trim();
+  const typing = typed !== '';
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -49,21 +57,32 @@ export function SearchModal() {
     setQuery('');
     setSelected(0);
     setGuides(null);
+    setStepsByGuide(null);
     void getGuides().then(setGuides);
     setTimeout(() => inputRef.current?.focus(), 50);
   }, [open]);
 
-  const shown = useMemo(() => {
+  useEffect(() => {
+    if (!open || !typing) return;
+    let live = true;
+    void getStepsByGuide().then((steps) => {
+      if (live) setStepsByGuide(steps);
+    });
+    return () => {
+      live = false;
+    };
+  }, [open, typing]);
+
+  const shown = useMemo<GuideMatch[]>(() => {
     if (!guides) return [];
-    const needle = query.trim().toLowerCase();
-    if (!needle) return guides.slice(0, RECENT);
-    return guides.filter((g) => g.title.toLowerCase().includes(needle)).slice(0, SHOWN);
-  }, [guides, query]);
+    if (!typed) return guides.slice(0, RECENT).map((guide) => ({ guide }));
+    return matchGuides(guides, stepsByGuide, typed, SHOWN);
+  }, [guides, stepsByGuide, typed]);
 
   useEffect(() => {
     if (!shown.length) return;
     let live = true;
-    void loadCardData(shown).then((data) => {
+    void loadCardData(shown.map((match) => match.guide)).then((data) => {
       if (!live) return;
       setThumbnails(data.thumbnails);
       setPlaces(data.places);
@@ -74,11 +93,13 @@ export function SearchModal() {
   }, [shown]);
 
   const handleSelect = useCallback(
-    (guideId: string) => {
+    ({ guide, step }: GuideMatch) => {
       setSearchOpen(false);
-      navigate({ page: 'guide', guideId });
+      const alreadyOpen = window.location.hash === guideHash({ page: 'guide', guideId: guide.id });
+      if (step && alreadyOpen) scrollToStep(step.id);
+      else navigate({ page: 'guide', guideId: guide.id, stepId: step?.id });
     },
-    [setSearchOpen],
+    [setSearchOpen, scrollToStep],
   );
 
   const handleKeyDown = useCallback(
@@ -91,13 +112,12 @@ export function SearchModal() {
         setSelected((s) => Math.max(s - 1, 0));
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (shown[selected]) handleSelect(shown[selected].id);
+        if (shown[selected]) handleSelect(shown[selected]);
       }
     },
     [shown, selected, handleSelect],
   );
 
-  const typed = query.trim();
   const heading = !typed
     ? i18n.t('search.recent')
     : shown.length === 1
@@ -135,7 +155,7 @@ export function SearchModal() {
               <div className="px-2 pt-1.5 pb-2">
                 <p className="px-3 pt-2.5 pb-1 text-[11px] font-semibold text-muted-foreground">{heading}</p>
                 <SearchResults
-                  guides={shown}
+                  matches={shown}
                   thumbnails={thumbnails}
                   places={places}
                   query={typed}
@@ -145,7 +165,7 @@ export function SearchModal() {
                 />
               </div>
             )}
-            {guides && shown.length === 0 && (
+            {guides && shown.length === 0 && (!typed || stepsByGuide) && (
               <div className="flex flex-col items-center gap-2 px-6 pt-7 pb-8 text-center">
                 <MascotIcon size={52} pose="lookaway" />
                 <p className="text-sm font-semibold text-foreground">
