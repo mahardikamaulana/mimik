@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.0.7](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.6...v1.9.0.7) (2026-12-29)
+
+### Features
+
+* Exported documents open with a table of contents that links to each section of the guide
+* A guide can have a glossary, on its own page after the contents. Write it in the editor, or let an assistant fill it in
+* The expected result has a shorter label in Indonesian, so captions take less room
+
+### Bug Fixes
+
+* A section title no longer stays behind at the end of a page, away from its first step
+
 ## [1.9.0.6](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.5...v1.9.0.6) (2026-12-29)
 
 ### Features
