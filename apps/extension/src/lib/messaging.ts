@@ -174,4 +174,4 @@ interface MimikProtocol {
 
 export type { CaptureStepData, CaptureStepResponse };
 
-export const { sendMessage, onMessage } = defineExtensionMessaging<MimikProtocol>();
+export const { sendMessage, onMessage } = defineExtensionMessaging<MimikProtocol>({ breakError: true });
