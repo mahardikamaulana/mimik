@@ -184,6 +184,26 @@ export const MCP_TOOLS = {
     access: 'write',
     input: z.object({}),
   },
+  publish_guide: {
+    description:
+      'Send a finished guide to the documentation server the user set up, where it arrives as a draft for review. Sending the same guide again replaces the earlier version. Review the text of every step first. Works only when the user has set up a server.',
+    access: 'write',
+    input: z.object({
+      guideId,
+      videoPath: z
+        .string()
+        .trim()
+        .min(1)
+        .optional()
+        .describe('Full path of an exported MP4 or WebM video of this guide, to send along'),
+      makeVideo: z
+        .boolean()
+        .optional()
+        .describe(
+          'Make a silent video of the guide and send it along. Takes up to a few minutes, for videos of up to six minutes. Without this and videoPath, a video sent earlier stays.',
+        ),
+    }),
+  },
 } as const satisfies Record<
   string,
   { description: string; access: 'read' | 'write' | 'destructive'; input: z.ZodObject }

@@ -27,6 +27,7 @@ import type { McpImage } from '@/core/mcp/bridge';
 import type { McpInput, McpToolName } from '@/core/mcp/tools';
 import { markAnnotations } from '@/core/screenshot/mark-annotations';
 import { renderScreenshot } from '@/core/screenshot/render';
+import { exportMarkedGuide } from '@/core/transfer/bundle';
 import { createTab } from '@/lib/browser-api/create-tab';
 import { focusWindow } from '@/lib/browser-api/focus-window';
 import { getActiveTab } from '@/lib/browser-api/get-active-tab';
@@ -38,6 +39,7 @@ import { getStateUpdate, waitUntilReady } from './actor';
 import { blobToDataUrl } from './blob-to-data-url';
 import { whenGuideNamed } from './guide-meta';
 import { locateMarks } from './locate-marks';
+import { makeGuideVideo } from './make-guide-video';
 
 export interface McpAnswer {
   result: unknown;
@@ -303,6 +305,13 @@ export function createMcpTools(actions: McpActions): McpTools {
       const { started, error } = await actions.startGuideMe(guideId);
       if (!started) throw new Error(error ?? 'Guide Me could not start.');
       return { result: { started } };
+    },
+
+    publish_guide: async ({ guideId, makeVideo }) => {
+      const { guide, steps, screenshots } = await requireGuide(guideId);
+      const video = makeVideo ? await makeGuideVideo(guideId, steps, screenshots) : undefined;
+      const bundle = await exportMarkedGuide(guide, steps, screenshots, 'path');
+      return { result: { bundle: (await blobToDataUrl(bundle)).split(',')[1]!, video } };
     },
 
     stop_guide_me: async () => {

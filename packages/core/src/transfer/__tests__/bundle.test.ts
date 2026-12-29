@@ -10,7 +10,7 @@ vi.mock('@/core/export/markdown-export', () => ({
     [`# ${guide.title}`, ...steps.map((s) => s.description)].join('\n'),
 }));
 
-import { DEFAULT_BUNDLE_OPTIONS, exportGuideAsBundle, trimUrl } from '../bundle';
+import { DEFAULT_BUNDLE_OPTIONS, exportGuideAsBundle, exportMarkedGuide, trimUrl } from '../bundle';
 import { MANIFEST_PATH, parseManifest, README_PATH } from '../schema';
 import { SCRUB_PLACEHOLDER } from '../scrub';
 
@@ -292,5 +292,20 @@ describe('exportGuideAsBundle', () => {
     const { manifest } = await unpack(await exportGuideAsBundle(makeGuide(), [makeStep()], new Map()));
     expect(manifest.screenshots).toEqual([]);
     expect(manifest.steps).toHaveLength(1);
+  });
+
+  it('carries the guide id, and the pictures asked for', async () => {
+    const shots = new Map([['step-1', makeScreenshot()]]);
+    const plain = await unpack(await exportGuideAsBundle(makeGuide(), [makeStep()], shots));
+    expect(Object.keys(plain.entries).some((name) => name.startsWith('rendered/'))).toBe(false);
+    const options = { ...DEFAULT_BUNDLE_OPTIONS, pictures: 'both' as const };
+    const { entries } = await unpack(await exportGuideAsBundle(makeGuide(), [makeStep()], shots, options));
+    const manifest = JSON.parse(strFromU8(entries[MANIFEST_PATH]!));
+    expect(manifest.guide.id).toBe('guide-1');
+    expect(entries[manifest.screenshots[0].rendered]).toBeDefined();
+
+    const sent = await unpack(await exportMarkedGuide(makeGuide(), [makeStep()], shots, 'path'));
+    expect(Object.keys(sent.entries).sort()).toEqual([MANIFEST_PATH, 'screenshots/ss-1.webp']);
+    expect(sent.manifest.screenshots[0]).toMatchObject({ stepId: 'step-1', width: 800, height: 600 });
   });
 });

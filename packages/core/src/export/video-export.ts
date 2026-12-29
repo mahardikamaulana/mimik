@@ -708,7 +708,7 @@ async function drawCardFrame(ctx: Ctx, guide: Guide, steps: Step[], brand: Brand
 export type VideoOptions = Pick<
   ExportOptions,
   'cover' | 'stepDescriptions' | 'stepNumbers' | 'resolution' | 'voiceover'
->;
+> & { pictureSeconds?: number };
 
 export type FrameOptions = Pick<ExportOptions, 'cover' | 'stepDescriptions' | 'stepNumbers'> & {
   timeline?: VideoTimeline;
@@ -1031,7 +1031,7 @@ export async function exportGuideAsVideo(
     WebMOutputFormat,
   } = await import('mediabunny');
 
-  const [brand, options] = await Promise.all([
+  const [brand, options]: [Branding, VideoOptions] = await Promise.all([
     loadBranding(),
     exportOptions ? Promise.resolve(exportOptions) : loadExportOptions(),
   ]);
@@ -1049,7 +1049,7 @@ export async function exportGuideAsVideo(
   const voice = narration.voice;
   const container = voice?.container ?? containers[0];
   const mp4 = container === 'mp4';
-  const timeline = voice?.timeline ?? silentTimeline(frames, options.stepDescriptions);
+  const timeline = voice?.timeline ?? silentTimeline(frames, options.stepDescriptions, options.pictureSeconds);
 
   const canvas = document.createElement('canvas');
   canvas.width = spec.width;

@@ -80,7 +80,9 @@ capture code in core, also run the desktop checks (under `xvfb-run` on Linux).
   - A narration transcript never goes into an export or a `.mimik` file.
   - A password value is never read or stored.
   - Assistant access is off until the user turns it on. It never returns a narration transcript, and it
-    talks only over native messaging and a socket private to the user, never a network port.
+    talks only over native messaging and a socket private to the user, never a network port. The one way
+    out is `publish_guide`, which sends a guide only to the server the user wrote in
+    `~/.mimik/publish.json`; without that file it does nothing.
   - A screenshot leaving the app goes through the renderer, so blur is burned in.
 
 ## Intentional differences

@@ -18,6 +18,7 @@ export const BUNDLE_EXTENSION = 'mimik';
 export const BUNDLE_MIME = 'application/zip';
 export const MANIFEST_PATH = 'manifest.json';
 export const SCREENSHOT_DIR = 'screenshots';
+export const RENDERED_DIR = 'rendered';
 export const README_PATH = 'README.md';
 
 export type BundleStep = Omit<
@@ -29,6 +30,7 @@ export interface BundleScreenshot {
   id: string;
   stepId: string;
   file: string;
+  rendered?: string;
   mimeType: string;
   width: number;
   height: number;
@@ -42,6 +44,7 @@ export interface BundleManifest {
   version: number;
   exportedAt: number;
   guide: {
+    id?: string;
     title: string;
     description?: string;
     glossary?: GlossaryEntry[];

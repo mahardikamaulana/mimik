@@ -37,8 +37,13 @@ export function readingSeconds(step: Step, captions = true): number {
   return Math.max(STEP_SECONDS, READING_LEAD_SEC + text.length / READING_CHARS_PER_SEC);
 }
 
-export function silentTimeline(frames: Step[], captions = true): VideoTimeline {
-  return { coverSeconds: COVER_SECONDS, stepSeconds: frames.map((step) => readingSeconds(step, captions)) };
+export function silentTimeline(frames: Step[], captions = true, pictureSeconds = 0): VideoTimeline {
+  return {
+    coverSeconds: COVER_SECONDS,
+    stepSeconds: frames.map((step) =>
+      Math.max(readingSeconds(step, captions), step.blockType === undefined ? pictureSeconds : 0),
+    ),
+  };
 }
 
 export function narratedSeconds(clipSeconds: number): number {

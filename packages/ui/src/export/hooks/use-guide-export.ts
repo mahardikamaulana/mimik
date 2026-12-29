@@ -80,6 +80,7 @@ export function useGuideExport({ active, guide, steps, screenshots, options, voi
         const blob = await exportGuideAsBundle(guide, steps, screenshots, {
           stripInputValues: options.bundleStripInputs,
           urls: options.bundleUrls,
+          pictures: 'both',
         });
         downloadBlob(blob, safeFilename(guide.title, BUNDLE_EXTENSION));
       } else if (format === 'gif') {

@@ -107,6 +107,12 @@ describe('MCP tools', () => {
     await expect(edit(guideId)).rejects.toThrow('trash');
   });
 
+  it('refuses a video too long to wait for, before opening a page', async () => {
+    for (let n = 0; n < 90; n++) await tools.add_block({ guideId, type: 'heading', text: `Part ${n}` });
+    await expect(tools.publish_guide({ guideId, makeVideo: true })).rejects.toThrow('copy_steps');
+    expect(mocks.createTab).not.toHaveBeenCalled();
+  });
+
   it('writes, reads back and clears an expected result without touching the text', async () => {
     const stepId = `${guideId}-1`;
     await createStep(step(stepId, 0));
