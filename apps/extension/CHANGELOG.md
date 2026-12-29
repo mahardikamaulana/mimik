@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.0.6](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.5...v1.9.0.6) (2026-12-29)
+
+### Features
+
+* Every step can say what to expect once it is done. It shows in the editor, in Guide Me and in every export, and AI or an assistant can write it
+* Mimik is available in Indonesian
+* Choose Mimik's language in the settings, whatever language your browser uses
+
 ## [1.9.0.5](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.4...v1.9.0.5) (2026-12-29)
 
 ### Bug Fixes
