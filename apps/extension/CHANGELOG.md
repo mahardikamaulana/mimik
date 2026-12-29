@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.0.5](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.4...v1.9.0.5) (2026-12-29)
+
+### Bug Fixes
+
+* Recording with a Mimik page open in a tab no longer adds "Unknown message format" errors to the extension's error list
+
 ## [1.9.0.4](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.3...v1.9.0.4) (2026-12-29)
 
 ### Bug Fixes
