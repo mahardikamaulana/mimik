@@ -380,6 +380,11 @@ guide:
   expectedResult: "期待される結果"
   expectedResultText: "期待される結果：$1"
   expectedResultPlaceholder: "このステップの後に何が表示されますか？"
+  glossary: "用語集"
+  glossaryTerm: "用語"
+  glossaryMeaning: "意味"
+  glossaryAdd: "用語を追加"
+  glossaryRemove: "用語を削除"
 
 sort:
   recentFirst: "新しい順"

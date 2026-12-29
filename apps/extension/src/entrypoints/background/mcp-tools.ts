@@ -16,6 +16,7 @@ import {
   softDeleteGuide,
   toggleStar,
   updateGuideDescription,
+  updateGuideGlossary,
   updateGuideTitle,
   updateScreenshotEdits,
   updateStepDescription,
@@ -159,6 +160,7 @@ export function createMcpTools(actions: McpActions): McpTools {
       return {
         result: {
           ...summary(guide),
+          glossary: guide.glossary,
           trashed: guide.deletedAt != null,
           steps: steps.map((step) => ({
             id: step.id,
@@ -233,13 +235,15 @@ export function createMcpTools(actions: McpActions): McpTools {
       return { result: await actions.discardRecording() };
     },
 
-    update_guide: async ({ guideId, title, description, starred }) => {
+    update_guide: async ({ guideId, title, description, glossary, starred }) => {
       const { guide } = await requireGuide(guideId);
       await whenGuideNamed(guideId);
       if (title !== undefined) await updateGuideTitle(guideId, title);
       if (description !== undefined) await updateGuideDescription(guideId, description);
+      if (glossary !== undefined) await updateGuideGlossary(guideId, glossary);
       if (starred !== undefined && starred !== guide.starred) await toggleStar(guideId);
-      return { result: summary((await requireGuide(guideId)).guide) };
+      const updated = (await requireGuide(guideId)).guide;
+      return { result: { ...summary(updated), glossary: updated.glossary } };
     },
 
     update_step: async ({ guideId, stepId, description, expectedResult }) => {

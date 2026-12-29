@@ -97,6 +97,43 @@ describe('exportGuideAsHTML screenshot embedding', () => {
   });
 });
 
+describe('exportGuideAsHTML contents', () => {
+  const heading = (index: number, description: string): Step => ({
+    ...makeStep(index),
+    blockType: 'heading',
+    description,
+  });
+
+  it('links every named section, telling apart two with the same name', async () => {
+    const steps = [heading(0, 'A <b>'), makeStep(1), heading(2, ' '), heading(3, 'A <b>')];
+    const doc = new DOMParser().parseFromString(await render(steps, new Map()), 'text/html');
+    const links = [...doc.querySelectorAll('[data-contents] a')];
+
+    expect(links.map((link) => link.textContent)).toEqual(['A <b>', 'A <b>']);
+    const targets = links.map((link) => doc.querySelector(link.getAttribute('href')!));
+    expect(targets.map((target) => target?.textContent?.trim())).toEqual(['A <b>', 'A <b>']);
+    expect(targets[0]).not.toBe(targets[1]);
+  });
+
+  it('leaves the contents out of a guide without sections', async () => {
+    expect(await render([makeStep(0)], new Map())).not.toContain('data-contents');
+  });
+});
+
+describe('exportGuideAsHTML glossary', () => {
+  it('puts the glossary between the contents and the first section, escaped', async () => {
+    const heading: Step = { ...makeStep(0), blockType: 'heading', description: 'Sales' };
+    const withTerms = { ...guide, glossary: [{ term: 'BoM <x>', meaning: 'Bill of Materials' }] };
+    const html = await exportGuideAsHTML(withTerms, [heading, makeStep(1)], new Map(), DEFAULT_EXPORT_OPTIONS);
+
+    expect(html).toContain('BoM &lt;x&gt;');
+    const at = ['data-cover', 'data-contents', 'data-glossary', 'id="section-1"'].map((part) => html.indexOf(part));
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at[0]).toBeGreaterThan(0);
+    expect(await render([makeStep(0)], new Map())).not.toContain('data-glossary');
+  });
+});
+
 describe('exportGuideAsHTML expected result', () => {
   it('shows it escaped, and adds nothing to a step without one', async () => {
     const steps = [{ ...makeStep(0), expectedResult: 'Total <b>& tax</b>\nshown' }, makeStep(1)];

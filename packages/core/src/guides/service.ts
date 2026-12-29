@@ -13,6 +13,7 @@ export const getTrashedGuides: GuideStore['getTrashedGuides'] = (...args) => sto
 export const updateGuideTitle: GuideStore['updateGuideTitle'] = (...args) => store.updateGuideTitle(...args);
 export const updateGuideDescription: GuideStore['updateGuideDescription'] = (...args) =>
   store.updateGuideDescription(...args);
+export const updateGuideGlossary: GuideStore['updateGuideGlossary'] = (...args) => store.updateGuideGlossary(...args);
 export const addStepToGuide: GuideStore['addStepToGuide'] = (...args) => store.addStepToGuide(...args);
 export const toggleStar: GuideStore['toggleStar'] = (...args) => store.toggleStar(...args);
 export const softDeleteGuide: GuideStore['softDeleteGuide'] = (...args) => store.softDeleteGuide(...args);

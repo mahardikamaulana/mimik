@@ -1,4 +1,5 @@
 import { i18n } from '@/core/env';
+import { guideSections } from '@/core/export/sections';
 import { blobToBase64, extractDomain, formatDate } from '@/core/export/utils';
 import { actionSteps, isBlock, stepNumbers, variantLabel } from '@/core/guides/blocks';
 import { expectedResultLine } from '@/core/guides/expected-result-line';
@@ -30,8 +31,21 @@ export async function exportGuideAsMarkdown(
   if (guide.description) lines.push(guide.description, '');
   lines.push(`*${meta}*`, '', '---', '');
 
+  const sections = guideSections(steps);
+  const anchors = new Map(sections.map(({ stepId, anchor }) => [stepId, anchor]));
+  if (sections.length > 0) {
+    const links = sections.map(({ title, anchor }) => `- [${title.replace(/[\\[\]]/g, '\\$&')}](#${anchor})`);
+    lines.push(`**${i18n.t('outline.title')}**`, '', ...links, '');
+  }
+  if (guide.glossary?.length) {
+    const terms = guide.glossary.map(({ term, meaning }) => `- **${term}**: ${meaning}`);
+    lines.push(`**${i18n.t('guide.glossary')}**`, '', ...terms, '');
+  }
+
   for (const step of steps) {
     if (isBlock(step)) {
+      const anchor = anchors.get(step.id);
+      if (anchor) lines.push(`<a id="${anchor}"></a>`, '');
       lines.push(...blockLines(step), '');
       continue;
     }

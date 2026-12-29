@@ -191,6 +191,15 @@ describe('bundle round trip', () => {
     expect(importedSteps[0]!.expectedResult).toBeUndefined();
   });
 
+  it('carries the glossary without the typed secret', async () => {
+    const withTerms = { ...guide, glossary: [{ term: '2FA', meaning: 'A second check after hunter2' }] };
+    const file = await exportGuideAsBundle(withTerms, steps, screenshots);
+    const { guide: imported } = (await getGuide(await importGuide(await readBundle(file))))!;
+
+    expect(imported.glossary).toEqual([{ term: '2FA', meaning: 'A second check after …' }]);
+    expect((await roundTrip()).guide.glossary).toBeUndefined();
+  });
+
   it('attaches each screenshot to the right step and leaves the blockless step bare', async () => {
     const { steps: importedSteps, screenshots: importedShots } = await roundTrip();
 

@@ -380,6 +380,11 @@ guide:
   expectedResult: "예상 결과"
   expectedResultText: "예상 결과: $1"
   expectedResultPlaceholder: "이 단계를 마치면 무엇이 보이나요?"
+  glossary: "용어집"
+  glossaryTerm: "용어"
+  glossaryMeaning: "뜻"
+  glossaryAdd: "용어 추가"
+  glossaryRemove: "용어 삭제"
 
 sort:
   recentFirst: "최신순"

@@ -380,6 +380,11 @@ guide:
   expectedResult: Resultado esperado
   expectedResultText: "Resultado esperado: $1"
   expectedResultPlaceholder: "O que aparece depois deste passo?"
+  glossary: "Glossário"
+  glossaryTerm: "Termo"
+  glossaryMeaning: "Significado"
+  glossaryAdd: "Adicionar termo"
+  glossaryRemove: "Remover termo"
 
 sort:
   recentFirst: Mais recentes

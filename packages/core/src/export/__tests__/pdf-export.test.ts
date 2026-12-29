@@ -42,6 +42,7 @@ vi.mock('jspdf', () => {
     text = record('text');
     textWithLink = record('textWithLink');
     line = record('line');
+    link = record('link');
     rect = record('rect');
     roundedRect = record('roundedRect');
     setFillColor = record('setFillColor');
@@ -205,6 +206,81 @@ describe('exportGuideAsPDF', () => {
     expect(texts()).toContain('S to save');
     const fonts = state.calls.filter((c) => c.m === 'setFont').map((c) => c.a[0]);
     expect(fonts).toContain('MimikSymbols');
+  });
+
+  it('links each section to the page it lands on, and shows that page number', async () => {
+    const steps = [
+      makeStep(0, { blockType: 'heading', description: 'First' }),
+      makeStep(1),
+      makeStep(2),
+      makeStep(3, { blockType: 'heading', description: 'Second' }),
+      makeStep(4),
+    ];
+    await exportGuideAsPDF(guide, steps, shotsFor(steps.filter((s) => !s.blockType)), opts({ cover: true }));
+
+    const links = state.calls.filter((c) => c.m === 'link').map((c) => c.a[4] as { pageNumber: number });
+    const drawnOn = (title: string) => {
+      const at = state.calls.findIndex((c) => c.m === 'text' && Array.isArray(c.a[0]) && c.a[0][0] === title);
+      return 1 + state.calls.slice(0, at).filter((c) => c.m === 'addPage').length;
+    };
+    expect(links.map((link) => link.pageNumber)).toEqual([drawnOn('First'), drawnOn('Second')]);
+    expect(drawnOn('Second')).toBeGreaterThan(2);
+    expect(texts()).toContain(String(drawnOn('Second')));
+  });
+
+  it.each([true, false])('puts contents, glossary and steps on pages of their own, cover %s', async (cover) => {
+    const steps = [makeStep(0, { blockType: 'heading', description: 'First' }), makeStep(1)];
+    const withTerms = { ...guide, glossary: [{ term: 'UoM', meaning: 'Unit of Measure' }] };
+    await exportGuideAsPDF(withTerms, steps, new Map(), opts({ cover }));
+
+    let page = 1;
+    const pageOf = new Map<unknown, number>();
+    for (const { m, a } of state.calls) {
+      if (m === 'addPage') page += 1;
+      if (m === 'text') for (const line of [a[0]].flat()) if (!pageOf.has(line)) pageOf.set(line, page);
+    }
+    expect(['outline.title', 'guide.glossary', 'UoM', 'First'].map((line) => pageOf.get(line))).toEqual([1, 2, 2, 3]);
+    expect(state.pages).toBe(3);
+  });
+
+  it('carries a long glossary on without passing the footer', async () => {
+    const glossary = Array.from({ length: 80 }, (_, i) => ({ term: `Term ${i}`, meaning: 'one\ntwo' }));
+    await exportGuideAsPDF({ ...guide, glossary }, [makeStep(0)], new Map(), opts({ cover: true }));
+
+    const terms = state.calls.filter((c) => c.m === 'text' && String(c.a[0]).startsWith('Term '));
+    expect(terms).toHaveLength(80);
+    for (const { a } of terms) expect(a[2] as number).toBeLessThan(297 - 24 - 5);
+  });
+
+  it.each([
+    ['tall screenshots', 1600, undefined],
+    ['wide screenshots', 480, undefined],
+    ['a note below it', 480, 'callout' as const],
+  ])('never leaves a section title alone at the end of a page, with %s', async (_name, height, blockType) => {
+    const steps = Array.from({ length: 8 }, (_, i) => [
+      makeStep(i * 3, { blockType: 'heading', description: `Section ${i}` }),
+      makeStep(i * 3 + 1, { blockType, description: `Below ${i}` }),
+      makeStep(i * 3 + 2),
+    ]).flat();
+    const shots = new Map([...shotsFor(steps)].map(([id, shot]) => [id, { ...shot, height }]));
+    await exportGuideAsPDF(guide, steps, shots, opts({ cover: true }));
+
+    let page = 1;
+    const pageOf = new Map<unknown, number>();
+    for (const { m, a } of state.calls) {
+      if (m === 'addPage') page += 1;
+      if (m === 'text') for (const line of [a[0]].flat()) pageOf.set(line, page);
+    }
+    for (let i = 0; i < 8; i++) expect(pageOf.get(`Below ${i}`)).toBe(pageOf.get(`Section ${i}`));
+  });
+
+  it('spreads a very long contents over pages without passing the footer', async () => {
+    const steps = Array.from({ length: 60 }, (_, i) => makeStep(i, { blockType: 'heading', description: `Part ${i}` }));
+    await exportGuideAsPDF(guide, steps, new Map(), opts({ cover: false }));
+
+    const links = state.calls.filter((c) => c.m === 'link');
+    expect(links).toHaveLength(60);
+    for (const { a } of links) expect((a[1] as number) + (a[3] as number)).toBeLessThan(297 - 24);
   });
 
   it('keeps a long expected result under its screenshot and above the footer', async () => {

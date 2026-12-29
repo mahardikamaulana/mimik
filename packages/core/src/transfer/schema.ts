@@ -1,9 +1,11 @@
 import { i18n } from '@/core/env';
+import { glossaryEntries } from '@/core/guides/glossary';
 import type {
   BlockType,
   CalloutVariant,
   DescriptionSource,
   ElementMeta,
+  GlossaryEntry,
   ScreenshotBounds,
   Step,
 } from '@/core/guides/types';
@@ -42,6 +44,7 @@ export interface BundleManifest {
   guide: {
     title: string;
     description?: string;
+    glossary?: GlossaryEntry[];
     createdAt: number;
   };
   sourceDomain: string | null;
@@ -314,6 +317,7 @@ export function parseManifest(raw: unknown): BundleManifest {
     .filter((step): step is BundleStep => step !== null);
   if (steps.length === 0) throw new BundleError('empty', 'manifest has no usable steps');
 
+  const glossary = glossaryEntries(guide.glossary);
   const stepIds = new Set(steps.map((s) => s.id));
   const screenshots = (Array.isArray(raw.screenshots) ? raw.screenshots : [])
     .map(parseScreenshot)
@@ -325,6 +329,7 @@ export function parseManifest(raw: unknown): BundleManifest {
     guide: {
       title: str(guide.title)?.trim() || i18n.t('guide.untitled'),
       ...(str(guide.description) ? { description: str(guide.description) } : {}),
+      ...(glossary.length > 0 ? { glossary } : {}),
       createdAt: num(guide.createdAt) ?? Date.now(),
     },
     sourceDomain: str(raw.sourceDomain) ?? null,

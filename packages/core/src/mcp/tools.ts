@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_GLOSSARY_ENTRIES, MAX_MEANING_LENGTH, MAX_TERM_LENGTH } from '../guides/glossary-limits';
 
 const guideId = z.string().describe('Guide id, from list_guides');
 const stepId = z.string().describe('Step id, from get_guide');
@@ -105,12 +106,24 @@ export const MCP_TOOLS = {
     input: z.object({}),
   },
   update_guide: {
-    description: "Change a guide's title, description or star. Fields left out stay as they are.",
+    description: "Change a guide's title, description, glossary or star. Fields left out stay as they are.",
     access: 'write',
     input: z.object({
       guideId,
       title: z.string().trim().min(1).optional(),
       description: z.string().optional(),
+      glossary: z
+        .array(
+          z.object({
+            term: z.string().trim().min(1).max(MAX_TERM_LENGTH),
+            meaning: z.string().trim().min(1).max(MAX_MEANING_LENGTH),
+          }),
+        )
+        .max(MAX_GLOSSARY_ENTRIES)
+        .optional()
+        .describe(
+          'Words, abbreviations and field names in the guide that a newcomer may not know, each with a one-sentence meaning in the language of the guide. Exports show it on the page after the table of contents. This replaces the whole glossary, so send every entry; an empty list removes it.',
+        ),
       starred: z.boolean().optional(),
     }),
   },

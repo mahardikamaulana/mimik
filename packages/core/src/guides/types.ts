@@ -12,10 +12,16 @@ import type { Messages } from '@/core/i18n/translate';
 import type { McpStatus } from '@/core/mcp/bridge';
 import type { ScreenshotEdits } from '@/core/screenshot/types';
 
+export interface GlossaryEntry {
+  term: string;
+  meaning: string;
+}
+
 export interface Guide {
   id: string;
   title: string;
   description?: string;
+  glossary?: GlossaryEntry[];
   createdAt: number;
   updatedAt: number;
   stepIds: string[];

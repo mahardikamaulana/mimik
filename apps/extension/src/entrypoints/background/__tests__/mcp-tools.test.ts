@@ -123,6 +123,19 @@ describe('MCP tools', () => {
     expect((await expected())?.expectedResult).toBeUndefined();
   });
 
+  it('writes, reads back and clears a glossary without touching the title', async () => {
+    await updateGuideTitle(guideId, 'Products');
+    await tools.update_guide({ guideId, glossary: [{ term: 'BoM', meaning: 'Bill of\nMaterials' }] });
+    expect((await tools.get_guide({ guideId })).result).toMatchObject({
+      title: 'Products',
+      glossary: [{ term: 'BoM', meaning: 'Bill of Materials' }],
+    });
+    await tools.update_guide({ guideId, title: 'Goods' });
+    expect((await getGuide(guideId))?.guide.glossary).toHaveLength(1);
+    await tools.update_guide({ guideId, glossary: [] });
+    expect((await getGuide(guideId))?.guide.glossary).toBeUndefined();
+  });
+
   it('refuses an empty step update and an expected result on a block', async () => {
     await createStep(step(`${guideId}-1`, 0));
     const { result } = await tools.add_block({ guideId, type: 'callout', text: 'Note' });

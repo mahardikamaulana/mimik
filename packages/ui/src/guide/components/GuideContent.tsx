@@ -35,6 +35,7 @@ import { useFullview } from '../../stores/use-fullview';
 import { useWideLayout } from '../hooks/use-wide-layout';
 import { buildPreview } from '../lib/build-preview';
 import type { PreviewData } from '../types';
+import { GuideGlossary } from './GuideGlossary';
 import { GuideHostField } from './GuideHostField';
 import { GuideOutline } from './GuideOutline';
 import { GuideStepList } from './GuideStepList';
@@ -511,6 +512,16 @@ export function GuideContent({
                   </button>
                 )}
               </div>
+
+              {!preview && (
+                <GuideGlossary
+                  key={guideId}
+                  guideId={guideId}
+                  entries={data.guide.glossary ?? []}
+                  readOnly={readOnly}
+                  onChanged={loadGuide}
+                />
+              )}
 
               <GuideStepList
                 guideId={guideId}

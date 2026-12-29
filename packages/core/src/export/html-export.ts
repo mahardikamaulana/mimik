@@ -3,6 +3,7 @@ import { i18n } from '@/core/env';
 import { fitLogo, loadBranding } from '@/core/export/branding';
 import { type ExportOptions, IMAGE_SCALE_FACTORS, loadExportOptions } from '@/core/export/options';
 import { POPPINS_FONT_FACES } from '@/core/export/poppins';
+import { type GuideSection, guideSections } from '@/core/export/sections';
 import {
   blobToBase64,
   escapeHtml,
@@ -18,7 +19,7 @@ import {
 } from '@/core/export/utils';
 import { actionSteps, calloutAccent, isBlock, stepNumbers, tint, variantLabel } from '@/core/guides/blocks';
 import { expectedResultLine } from '@/core/guides/expected-result-line';
-import type { Guide, Screenshot, Step } from '@/core/guides/types';
+import type { GlossaryEntry, Guide, Screenshot, Step } from '@/core/guides/types';
 import { dominantRatio, resolveViewport } from '@/core/screenshot/geometry';
 import { renderScreenshot } from '@/core/screenshot/render';
 
@@ -52,10 +53,34 @@ function titleHtml(step: Step): string {
   return `${before}<kbd style="font:inherit;font-size:.85em;padding:1px 6px;border:1px solid #C7D2FE;border-radius:5px;background:#fff;white-space:nowrap;">${key}</kbd>${after}`;
 }
 
-function blockSection(step: Step): string {
+function contentsHtml(sections: GuideSection[], accent: string): string {
+  if (sections.length === 0) return '';
+  const rows = sections.map(
+    ({ title, anchor }) =>
+      `<li style="margin-top:8px;"><a href="#${anchor}" style="color:${accent};text-decoration:underline;overflow-wrap:anywhere;">${escapeHtml(title)}</a></li>`,
+  );
+  return `<nav data-front="true" data-contents="true" aria-labelledby="contents" style="margin-bottom:52px;">
+    <h2 id="contents" style="font-size:20px;font-weight:700;line-height:1.3;color:#1E1B4B;">${escapeHtml(i18n.t('outline.title'))}</h2>
+    <ol data-rows="true" style="margin-top:4px;padding-left:24px;font-size:15px;line-height:1.5;color:#1E1B4B;">${rows.join('')}</ol>
+  </nav>`;
+}
+
+function glossaryHtml(entries: GlossaryEntry[]): string {
+  if (entries.length === 0) return '';
+  const rows = entries.map(
+    ({ term, meaning }) =>
+      `<div style="display:flex;gap:20px;margin-top:8px;"><dt style="flex:0 0 30%;font-weight:700;overflow-wrap:anywhere;">${escapeHtml(term)}</dt><dd style="flex:1;min-width:0;overflow-wrap:anywhere;">${escapeHtml(meaning)}</dd></div>`,
+  );
+  return `<section data-own-page="true" data-glossary="true" aria-labelledby="glossary" style="margin-bottom:52px;">
+    <h2 id="glossary" style="font-size:20px;font-weight:700;line-height:1.3;color:#1E1B4B;">${escapeHtml(i18n.t('guide.glossary'))}</h2>
+    <dl data-rows="true" style="margin-top:4px;font-size:15px;line-height:1.5;color:#1E1B4B;">${rows.join('')}</dl>
+  </section>`;
+}
+
+function blockSection(step: Step, anchor: string | undefined): string {
   if (step.blockType === 'heading') {
     return `
-      <section data-block="heading" style="margin-bottom:26px;">
+      <section${anchor ? ` id="${anchor}"` : ''} data-block="heading" style="margin-bottom:26px;">
         <h2 style="font-size:24px;font-weight:700;line-height:1.3;color:#1E1B4B;white-space:pre-wrap;padding-bottom:10px;border-bottom:2px solid #1E1B4B;">${escapeHtml(step.description)}</h2>
       </section>`;
   }
@@ -82,10 +107,12 @@ export async function exportGuideAsHTML(
   const domain = extractDomain(steps);
   const numbers = stepNumbers(steps);
   const stepSections: string[] = [];
+  const sections = guideSections(steps);
+  const anchors = new Map(sections.map(({ stepId, anchor }) => [stepId, anchor]));
 
   for (const step of steps) {
     if (isBlock(step)) {
-      stepSections.push(blockSection(step));
+      stepSections.push(blockSection(step, anchors.get(step.id)));
       continue;
     }
 
@@ -205,6 +232,8 @@ export async function exportGuideAsHTML(
 <body>
   ${headerHtml}
   ${leadHtml}
+  ${contentsHtml(sections, accent)}
+  ${glossaryHtml(guide.glossary ?? [])}
 
   ${stepSections.join('\n')}
   ${footerHtml}

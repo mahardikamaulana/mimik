@@ -6,6 +6,7 @@ import type { ScreenshotEdits } from '@/core/screenshot/types';
 import type { ParsedBundle } from '@/core/transfer/parse';
 import { db } from './db';
 import { extractOrigin, getMostCommonDomain } from './domain';
+import { glossaryEntries } from './glossary';
 import { hashPayload } from './snapshot-hash';
 import { sanitizeGuideTitle } from './title';
 import type {
@@ -13,6 +14,7 @@ import type {
   CalloutVariant,
   DescriptionSource,
   ElementMeta,
+  GlossaryEntry,
   Guide,
   GuideTranscript,
   Screenshot,
@@ -117,6 +119,12 @@ async function updateGuideDescription(id: string, description: string): Promise<
   notifyGuidesChanged({ type: 'mutated' });
 }
 
+async function updateGuideGlossary(id: string, glossary: readonly GlossaryEntry[]): Promise<void> {
+  const entries = glossaryEntries(glossary);
+  await db.guides.update(id, { glossary: entries.length > 0 ? entries : undefined, updatedAt: Date.now() });
+  notifyGuidesChanged({ type: 'mutated' });
+}
+
 async function addStepToGuide(guideId: string, stepId: string): Promise<void> {
   await db.transaction('rw', db.guides, async () => {
     const guide = await db.guides.get(guideId);
@@ -206,6 +214,7 @@ async function importGuide(bundle: ParsedBundle): Promise<string> {
     id: guideId,
     title: sanitizeGuideTitle(manifest.guide.title),
     ...(manifest.guide.description ? { description: manifest.guide.description } : {}),
+    ...(manifest.guide.glossary ? { glossary: manifest.guide.glossary } : {}),
     createdAt: now,
     updatedAt: now,
     stepIds: steps.map((s) => s.id),
@@ -977,6 +986,7 @@ export const dexieStore = {
   getTrashedGuides,
   updateGuideTitle,
   updateGuideDescription,
+  updateGuideGlossary,
   addStepToGuide,
   toggleStar,
   softDeleteGuide,

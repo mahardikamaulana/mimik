@@ -75,6 +75,36 @@ describe('exportGuideAsDOCX', () => {
     expect(xml).toContain('Click the button');
   });
 
+  it('links the contents to a bookmark on each section', async () => {
+    const steps = [makeStep({ blockType: 'heading', description: 'Sales' }), makeStep({ id: 'step-2', index: 1 })];
+    const xml = await readDocumentXml(await exportGuideAsDOCX(makeGuide(), steps, new Map()));
+
+    expect(xml).toMatch(/<w:hyperlink [^>]*w:anchor="section-1"/);
+    expect(xml).toMatch(/<w:bookmarkStart [^>]*w:name="section-1"/);
+    const plain = await readDocumentXml(await exportGuideAsDOCX(makeGuide(), [makeStep()], new Map()));
+    expect(plain).not.toContain('outline.title');
+  });
+
+  it('keeps a section title on the page of the step below it', async () => {
+    const steps = [makeStep({ blockType: 'heading', description: 'Sales' }), makeStep({ id: 'step-2', index: 1 })];
+    const xml = await readDocumentXml(await exportGuideAsDOCX(makeGuide(), steps, new Map()));
+    const title = xml.lastIndexOf('Sales');
+    const between = xml.slice(xml.lastIndexOf('<w:p>', title), xml.indexOf('<w:tbl>', title));
+    expect(between.match(/<w:keepNext\/>/g)).toHaveLength(2);
+  });
+
+  it('gives the glossary a page between the contents and the steps', async () => {
+    const steps = [makeStep({ blockType: 'heading', description: 'Sales' }), makeStep({ id: 'step-2', index: 1 })];
+    const guide = makeGuide({ glossary: [{ term: 'UoM', meaning: 'Unit of Measure' }] });
+    const xml = await readDocumentXml(await exportGuideAsDOCX(guide, steps, new Map()));
+
+    const pages = xml.split('<w:pageBreakBefore/>');
+    expect(pages).toHaveLength(3);
+    expect(pages[0]).toContain('outline.title');
+    expect(pages[1]).toContain('Unit of Measure');
+    expect(pages[2]).toContain('Click the button');
+  });
+
   it('writes the expected result, only where there is one', async () => {
     const steps = [makeStep({ expectedResult: 'The form opens' }), makeStep({ id: 'step-2', index: 1 })];
     const xml = await readDocumentXml(await exportGuideAsDOCX(makeGuide(), steps, new Map()));

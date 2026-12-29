@@ -380,6 +380,11 @@ guide:
   expectedResult: 预期结果
   expectedResultText: "预期结果：$1"
   expectedResultPlaceholder: 完成此步骤后会看到什么？
+  glossary: "术语表"
+  glossaryTerm: "术语"
+  glossaryMeaning: "含义"
+  glossaryAdd: "添加术语"
+  glossaryRemove: "删除术语"
 
 sort:
   recentFirst: 最近优先

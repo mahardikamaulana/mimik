@@ -4,6 +4,7 @@ import { fitLogo, loadBranding } from '@/core/export/branding';
 import { type ExportOptions, IMAGE_SCALE_FACTORS, loadExportOptions } from '@/core/export/options';
 import { CONTENT_BOTTOM_MM, HEAD_BAND_MM, PAGE_MARGIN_MM, STEP_TOP_MM } from '@/core/export/page';
 import { measurer, needsRaster, rasterize, symbolRuns, wrap } from '@/core/export/pdf-text';
+import { guideSections } from '@/core/export/sections';
 import { SYMBOL_FONT } from '@/core/export/symbol-font';
 import {
   blobToDataUrl,
@@ -23,7 +24,7 @@ import {
 } from '@/core/export/utils';
 import { actionSteps, calloutAccent, isBlock, stepNumbers, tint } from '@/core/guides/blocks';
 import { expectedResultLine } from '@/core/guides/expected-result-line';
-import type { Guide, Screenshot, Step } from '@/core/guides/types';
+import type { GlossaryEntry, Guide, Screenshot, Step } from '@/core/guides/types';
 import { logger } from '@/core/logger';
 import { hexToRgb } from '@/core/screenshot/color';
 import { dominantRatio, resolveViewport } from '@/core/screenshot/geometry';
@@ -68,6 +69,13 @@ const HEADING_SIZE = 14;
 const HEADING_LINE_H = 6.5;
 const HEADING_BASELINE = 5;
 const HEADING_RULE_GAP = 3.2;
+const CONTENTS_SIZE = 11;
+const CONTENTS_LINE_H = 5;
+const CONTENTS_ROW_GAP = 2.5;
+const CONTENTS_ASCENT = 4;
+const CONTENTS_PAGE_COL = 14;
+const COVER_FRONT_GAP = 16;
+const TERM_COL = 50;
 const CALLOUT_SIZE = 11;
 const CALLOUT_LINE_H = 5;
 const CALLOUT_BASELINE = 4;
@@ -200,6 +208,7 @@ export async function exportGuideAsPDF(
   const headRight = headLogo ? RIGHT - headLogo.width - 4 : RIGHT;
   const imgWidth = TEXT_COL * IMAGE_SCALE_FACTORS[opts.imageScale];
   const frameRatio = dominantRatio(screenshots);
+  let coverBottom = 0;
   if (opts.cover) {
     doc.setFontSize(8);
     doc.setFont('helvetica', 'bold');
@@ -243,6 +252,7 @@ export async function exportGuideAsPDF(
       doc.text(text, x, yLabel, { charSpace: 0.4 });
     };
 
+    coverBottom = yValue + COVER_FRONT_GAP;
     const yText = yValue - META_VALUE_LIFT;
 
     drawLabel(i18n.t('export.steps').toUpperCase(), MARGIN);
@@ -296,7 +306,7 @@ export async function exportGuideAsPDF(
     return STEP_TOP;
   };
 
-  let sy = startStepPage();
+  let sy = opts.cover ? coverBottom : startStepPage();
 
   if (!opts.cover && guide.description) {
     doc.setFontSize(LEAD_SIZE);
@@ -307,13 +317,38 @@ export async function exportGuideAsPDF(
     sy += LEAD_BASELINE + (leadLines.length - 1) * LEAD_LINE_H + LEAD_GAP;
   }
 
-  for (const step of steps) {
-    if (isBlock(step)) {
-      sy = drawBlock(doc, step, sy, startStepPage);
-      continue;
+  const contentsRows: { stepId: string; page: number; top: number; height: number }[] = [];
+  const sectionAt = new Map<string, { page: number; top: number }>();
+  const sections = guideSections(steps);
+  if (sections.length > 0) {
+    doc.setFontSize(HEADING_SIZE);
+    doc.setFont('helvetica', 'bold');
+    writeLines(doc, [i18n.t('outline.title')], MARGIN, sy + HEADING_BASELINE, HEADING_SIZE, true, INK, HEADING_LINE_H);
+    sy += HEADING_BASELINE + HEADING_RULE_GAP + CONTENTS_ROW_GAP;
+    for (const [index, { stepId, title }] of sections.entries()) {
+      doc.setFontSize(CONTENTS_SIZE);
+      doc.setFont('helvetica', 'normal');
+      const lines = splitFor(doc, `${index + 1}. ${title}`, CONTENT_W - CONTENTS_PAGE_COL, CONTENTS_SIZE, false);
+      const height = lines.length * CONTENTS_LINE_H;
+      if (sy + height > CONTENT_BOTTOM_MM) sy = startStepPage();
+      writeLines(doc, lines, MARGIN, sy + CONTENTS_ASCENT, CONTENTS_SIZE, false, accent, CONTENTS_LINE_H);
+      doc.setDrawColor(...accent);
+      doc.setLineWidth(0.2);
+      for (const [row, line] of lines.entries()) {
+        const underline = sy + CONTENTS_ASCENT + row * CONTENTS_LINE_H + 0.9;
+        doc.line(MARGIN, underline, MARGIN + widthOf(doc, line, CONTENTS_SIZE, false), underline);
+      }
+      contentsRows.push({ stepId, page: doc.getNumberOfPages(), top: sy, height });
+      sy += height + CONTENTS_ROW_GAP;
     }
-    const stepNum = String(numbers.get(step.id) ?? 0).padStart(2, '0');
+    sy += BLOCK_GAP;
+  }
+  if (guide.glossary?.length) {
+    drawGlossary(doc, guide.glossary, opts.cover || sy > STEP_TOP ? startStepPage() : sy, startStepPage);
+  }
+  if (opts.cover || guide.glossary?.length) sy = startStepPage();
 
+  const layoutStep = (step: Step, headingRoom: number, shown = true) => {
     doc.setFontSize(11);
     doc.setFont('helvetica', 'bold');
     const descLines = splitFor(doc, step.description, TEXT_COL, 11, true);
@@ -324,26 +359,64 @@ export async function exportGuideAsPDF(
     const expectedLines = expected ? splitFor(doc, expected, TEXT_COL, EXPECTED_SIZE, false) : [];
     const expectedH = expected ? EXPECTED_BASELINE + (expectedLines.length - 1) * TEXT_LINE_H : 0;
 
-    const screenshot = opts.screenshots ? screenshots.get(step.id) : undefined;
-    let imgDataUrl: string | null = null;
+    const textOverhead = 6 + descLines.length * TEXT_LINE_H + 4 + expectedH;
+    const screenshot = opts.screenshots && shown ? screenshots.get(step.id) : undefined;
     let frame = { width: imgWidth, height: 0 };
     let img = { width: 0, height: 0, x: 0, y: 0 };
-    const textOverhead = 6 + descLines.length * TEXT_LINE_H + 4 + expectedH;
+    if (screenshot) {
+      const viewport = resolveViewport(screenshot);
+      const ratio = frameRatio ?? viewport.width / viewport.height;
+      const room = CONTENT_BOTTOM_MM - STEP_TOP - textOverhead;
+      frame = fitImage(imgWidth, imgWidth / ratio, headingRoom < room / 2 ? room - headingRoom : room);
+      img = containFit(viewport.width, viewport.height, frame.width, frame.height);
+    }
+    const height = textOverhead - TEXT_LINE_H + frame.height;
+    return { descLines, expectedLines, expectedH, screenshot, frame, img, height };
+  };
+
+  const heightWithNext = (from: number) => {
+    let height = 0;
+    let index = from;
+    while (steps[index]?.blockType === 'heading') {
+      height += layoutHeading(doc, steps[index]!).height + BLOCK_GAP;
+      index += 1;
+    }
+    const next = steps[index];
+    if (!next) return height - BLOCK_GAP;
+    return height + (isBlock(next) ? layoutCallout(doc, next).height : layoutStep(next, height).height);
+  };
+
+  let headingRoom = 0;
+  for (const [index, step] of steps.entries()) {
+    if (isBlock(step)) {
+      const together = step.blockType === 'heading' ? heightWithNext(index) : 0;
+      if (sy > STEP_TOP && sy + together > CONTENT_BOTTOM_MM && STEP_TOP + together <= CONTENT_BOTTOM_MM) {
+        sy = startStepPage();
+      }
+      const drawn = drawBlock(doc, step, sy, startStepPage);
+      headingRoom = step.blockType === 'heading' ? headingRoom + drawn.next - drawn.top : 0;
+      sectionAt.set(step.id, { page: doc.getNumberOfPages(), top: drawn.top });
+      sy = drawn.next;
+      continue;
+    }
+    const stepNum = String(numbers.get(step.id) ?? 0).padStart(2, '0');
+
+    let layout = layoutStep(step, headingRoom);
+    let imgDataUrl: string | null = null;
+    const { screenshot } = layout;
     if (screenshot) {
       try {
         const rendered = await renderScreenshot(screenshot, { format: 'image/jpeg', quality: JPEG_QUALITY });
         imgDataUrl = await blobToDataUrl(rendered);
-        const viewport = resolveViewport(screenshot);
-        const ratio = frameRatio ?? viewport.width / viewport.height;
-        frame = fitImage(imgWidth, imgWidth / ratio, CONTENT_BOTTOM_MM - STEP_TOP - textOverhead);
-        img = containFit(viewport.width, viewport.height, frame.width, frame.height);
       } catch (err) {
+        layout = layoutStep(step, headingRoom, false);
         logger.warn('PDF: failed to load screenshot for step', step.index, err);
       }
     }
 
-    const blockH = textOverhead - TEXT_LINE_H + frame.height;
-    if (sy + blockH > CONTENT_BOTTOM_MM && sy > STEP_TOP) {
+    headingRoom = 0;
+    const { descLines, expectedLines, expectedH, frame, img, height } = layout;
+    if (sy + height > CONTENT_BOTTOM_MM && sy > STEP_TOP) {
       sy = startStepPage();
     }
     pageSteps[pageSteps.length - 1]!.push(numbers.get(step.id) ?? 0);
@@ -396,10 +469,19 @@ export async function exportGuideAsPDF(
       doc.text(doc.splitTextToSize(altText, frame.width), TEXT_X, iy + 4, { renderingMode: 'invisible' });
       iy += frame.height;
     }
-    if (expected) {
+    if (expectedLines.length > 0) {
       writeLines(doc, expectedLines, TEXT_X, iy + EXPECTED_BASELINE, EXPECTED_SIZE, false, INK, TEXT_LINE_H);
     }
     sy = iy + expectedH + STEP_GAP;
+  }
+  for (const { stepId, page, top, height } of contentsRows) {
+    const target = sectionAt.get(stepId)!;
+    doc.setPage(page);
+    doc.setFontSize(CONTENTS_SIZE);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...accent);
+    doc.text(String(target.page), RIGHT, top + CONTENTS_ASCENT, { align: 'right' });
+    doc.link(MARGIN, top, CONTENT_W, height, { pageNumber: target.page, magFactor: 'XYZ', top: target.top });
   }
   const totalPages = doc.getNumberOfPages();
   const attribution = brand.attribution ? i18n.t('export.madeWith') : '';
@@ -430,12 +512,43 @@ export async function exportGuideAsPDF(
   return doc.output('blob');
 }
 
-function drawBlock(doc: jsPDF, step: Step, y: number, nextPage: () => number): number {
-  if (step.blockType === 'heading') {
-    doc.setFontSize(HEADING_SIZE);
+function drawGlossary(doc: jsPDF, entries: GlossaryEntry[], y: number, nextPage: () => number): void {
+  const title = i18n.t('guide.glossary');
+  writeLines(doc, [title], MARGIN, y + HEADING_BASELINE, HEADING_SIZE, true, INK, HEADING_LINE_H);
+  let sy = y + HEADING_BASELINE + HEADING_RULE_GAP + CONTENTS_ROW_GAP;
+  for (const { term, meaning } of entries) {
+    doc.setFontSize(CONTENTS_SIZE);
     doc.setFont('helvetica', 'bold');
-    const lines = splitFor(doc, step.description, CONTENT_W, HEADING_SIZE, true);
-    const blockH = HEADING_BASELINE + (lines.length - 1) * HEADING_LINE_H + HEADING_RULE_GAP;
+    const terms = splitFor(doc, term, TERM_COL - COL_GAP, CONTENTS_SIZE, true);
+    doc.setFont('helvetica', 'normal');
+    const meanings = splitFor(doc, meaning, CONTENT_W - TERM_COL, CONTENTS_SIZE, false);
+    const height = Math.max(terms.length, meanings.length) * CONTENTS_LINE_H;
+    if (sy + height > CONTENT_BOTTOM_MM) sy = nextPage();
+    const baseline = sy + CONTENTS_ASCENT;
+    writeLines(doc, terms, MARGIN, baseline, CONTENTS_SIZE, true, INK, CONTENTS_LINE_H);
+    writeLines(doc, meanings, MARGIN + TERM_COL, baseline, CONTENTS_SIZE, false, INK, CONTENTS_LINE_H);
+    sy += height + CONTENTS_ROW_GAP;
+  }
+}
+
+function layoutHeading(doc: jsPDF, step: Step): { lines: string[]; height: number } {
+  doc.setFontSize(HEADING_SIZE);
+  doc.setFont('helvetica', 'bold');
+  const lines = splitFor(doc, step.description, CONTENT_W, HEADING_SIZE, true);
+  return { lines, height: HEADING_BASELINE + (lines.length - 1) * HEADING_LINE_H + HEADING_RULE_GAP };
+}
+
+function layoutCallout(doc: jsPDF, step: Step): { lines: string[]; height: number } {
+  doc.setFontSize(CALLOUT_SIZE);
+  doc.setFont('helvetica', 'normal');
+  const width = CONTENT_W - CALLOUT_BAR_W - CALLOUT_PAD_X * 2;
+  const lines = splitFor(doc, step.description, width, CALLOUT_SIZE, false);
+  return { lines, height: CALLOUT_PAD_Y * 2 + lines.length * CALLOUT_LINE_H };
+}
+
+function drawBlock(doc: jsPDF, step: Step, y: number, nextPage: () => number): { top: number; next: number } {
+  if (step.blockType === 'heading') {
+    const { lines, height: blockH } = layoutHeading(doc, step);
     let sy = y;
     if (sy + blockH > CONTENT_BOTTOM_MM && sy > STEP_TOP) sy = nextPage();
     writeLines(doc, lines, MARGIN, sy + HEADING_BASELINE, HEADING_SIZE, true, INK, HEADING_LINE_H);
@@ -443,17 +556,14 @@ function drawBlock(doc: jsPDF, step: Step, y: number, nextPage: () => number): n
     doc.setDrawColor(...INK);
     doc.setLineWidth(0.3);
     doc.line(MARGIN, ruleY, RIGHT, ruleY);
-    return ruleY + BLOCK_GAP;
+    return { top: sy, next: ruleY + BLOCK_GAP };
   }
 
   const accent = calloutAccent(step);
   const bar = hexToRgb(accent) ?? INK;
   const fill = hexToRgb(tint(accent)) ?? PAPER;
   const textX = MARGIN + CALLOUT_BAR_W + CALLOUT_PAD_X;
-  doc.setFontSize(CALLOUT_SIZE);
-  doc.setFont('helvetica', 'normal');
-  const lines = splitFor(doc, step.description, RIGHT - CALLOUT_PAD_X - textX, CALLOUT_SIZE, false);
-  const boxH = CALLOUT_PAD_Y * 2 + lines.length * CALLOUT_LINE_H;
+  const { lines, height: boxH } = layoutCallout(doc, step);
   let sy = y;
   if (sy + boxH > CONTENT_BOTTOM_MM && sy > STEP_TOP) sy = nextPage();
   doc.setFillColor(...fill);
@@ -461,5 +571,5 @@ function drawBlock(doc: jsPDF, step: Step, y: number, nextPage: () => number): n
   doc.setFillColor(...bar);
   doc.rect(MARGIN, sy + CALLOUT_RADIUS, CALLOUT_BAR_W, boxH - CALLOUT_RADIUS * 2, 'F');
   writeLines(doc, lines, textX, sy + CALLOUT_PAD_Y + CALLOUT_BASELINE, CALLOUT_SIZE, false, INK, CALLOUT_LINE_H);
-  return sy + boxH + BLOCK_GAP;
+  return { top: sy, next: sy + boxH + BLOCK_GAP };
 }

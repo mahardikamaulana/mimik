@@ -380,6 +380,11 @@ guide:
   expectedResult: Ожидаемый результат
   expectedResultText: "Ожидаемый результат: $1"
   expectedResultPlaceholder: "Что видно после этого шага?"
+  glossary: "Глоссарий"
+  glossaryTerm: "Термин"
+  glossaryMeaning: "Значение"
+  glossaryAdd: "Добавить термин"
+  glossaryRemove: "Удалить термин"
 
 sort:
   recentFirst: Сначала новые

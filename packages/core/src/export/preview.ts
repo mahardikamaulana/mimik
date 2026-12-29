@@ -70,9 +70,36 @@ export function withPreviewStyles(exportHtml: string): string {
   return exportHtml.replace('</head>', `<style id="mimik-preview">${PREVIEW_CSS}</style>\n</head>`);
 }
 
+const overflows = (sheet: HTMLElement) => sheet.scrollHeight > sheet.clientHeight;
+
+function continueRows(block: HTMLElement, sheet: HTMLElement): HTMLElement | null {
+  const list = block.querySelector('[data-rows]');
+  if (!list) return null;
+  const rest = block.cloneNode(false) as HTMLElement;
+  const restList = list.cloneNode(false) as HTMLElement;
+  rest.appendChild(restList);
+  while (overflows(sheet) && list.lastElementChild) restList.prepend(list.lastElementChild);
+  if (list.children.length === 0) {
+    list.append(...restList.children);
+    return null;
+  }
+  if (list.tagName === 'OL') {
+    const first = Number(list.getAttribute('start') ?? 1);
+    restList.setAttribute('start', String(first + list.children.length));
+  }
+  return rest;
+}
+
 export function paginatePreview(doc: Document): number {
   const body = doc.body;
   if (!body || body.querySelector('.mimik-sheets')) return 0;
+
+  for (const link of doc.querySelectorAll('a[href^="#"]')) {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      doc.getElementById(link.getAttribute('href')!.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
 
   const blocks: HTMLElement[] = [];
   let footer: HTMLElement | null = null;
@@ -110,17 +137,33 @@ export function paginatePreview(doc: Document): number {
   };
 
   let current = addSheet();
+  let pageDone = false;
   for (const block of blocks) {
     if (block.hasAttribute('data-cover')) {
       current.classList.add('mimik-sheet-cover');
       current.appendChild(block);
-      current = addSheet();
+      pageDone = true;
       continue;
     }
+    const ownPage = block.hasAttribute('data-own-page');
+    if (!block.hasAttribute('data-front')) {
+      if ((pageDone || ownPage) && current.children.length > 0) current = addSheet();
+      pageDone = ownPage;
+    }
     current.appendChild(block);
-    if (current.scrollHeight > current.clientHeight && current.children.length > 1) {
+    let part = block;
+    while (overflows(current)) {
+      const rest = continueRows(part, current);
+      if (!rest && current.children.length === 1) break;
+      const titles: Element[] = [];
+      for (let above = part.previousElementSibling; !rest && above; above = above.previousElementSibling) {
+        if (above.getAttribute('data-block') !== 'heading') break;
+        titles.unshift(above);
+      }
+      if (titles.length === current.children.length - 1) titles.length = 0;
+      if (rest) part = rest;
       current = addSheet();
-      current.appendChild(block);
+      current.append(...titles, part);
     }
   }
 

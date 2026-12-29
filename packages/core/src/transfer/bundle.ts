@@ -112,6 +112,7 @@ export async function exportGuideAsBundle(
 
   const secrets = options.stripInputValues ? typedValues(steps) : [];
   const scrub = (text: string) => (options.stripInputValues ? scrubValues(text, secrets) : text);
+  const glossary = guide.glossary?.map(({ term, meaning }) => ({ term: scrub(term), meaning: scrub(meaning) }));
 
   const manifest: BundleManifest = {
     version: BUNDLE_VERSION,
@@ -119,6 +120,7 @@ export async function exportGuideAsBundle(
     guide: {
       title: scrub(guide.title),
       ...(guide.description ? { description: scrub(guide.description) } : {}),
+      ...(glossary ? { glossary } : {}),
       createdAt: guide.createdAt,
     },
     sourceDomain: extractDomain(steps),
@@ -138,6 +140,7 @@ export async function exportGuideAsBundle(
     ...guide,
     title: manifest.guide.title,
     ...(guide.description ? { description: scrub(guide.description) } : {}),
+    ...(glossary ? { glossary } : {}),
   };
   const readmeSteps = steps.map((step) => ({
     ...step,

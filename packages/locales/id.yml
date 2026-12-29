@@ -377,9 +377,14 @@ guide:
   pageOf: "$1 / $2"
   onDomain: "Panduan di $1"
   newGuide: "Panduan baru"
-  expectedResult: Hasil yang diharapkan
-  expectedResultText: "Hasil yang diharapkan: $1"
+  expectedResult: Hasil
+  expectedResultText: "Hasil: $1"
   expectedResultPlaceholder: "Apa yang terlihat setelah langkah ini?"
+  glossary: "Daftar istilah"
+  glossaryTerm: "Istilah"
+  glossaryMeaning: "Arti"
+  glossaryAdd: "Tambah istilah"
+  glossaryRemove: "Hapus istilah"
 
 sort:
   recentFirst: Terbaru dulu

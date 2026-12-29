@@ -70,6 +70,21 @@ describe('exportGuideAsMarkdown', () => {
     expect(md).toContain('export.createdLabel[');
   });
 
+  it('opens with links to its sections, brackets included', async () => {
+    const steps = [makeStep({ blockType: 'heading', description: 'Tab [Sales]' }), makeStep({ id: 'step-2' })];
+    const md = await exportGuideAsMarkdown(makeGuide(), steps, new Map());
+
+    expect(md).toContain('- [Tab \\[Sales\\]](#section-1)');
+    expect(md).toContain('<a id="section-1"></a>\n\n## Tab [Sales]');
+    expect(await exportGuideAsMarkdown(makeGuide(), [makeStep()], new Map())).not.toContain('outline.title');
+  });
+
+  it('lists the glossary terms, only when there are any', async () => {
+    const guide = makeGuide({ glossary: [{ term: 'UoM', meaning: 'Unit of Measure' }] });
+    expect(await exportGuideAsMarkdown(guide, [makeStep()], new Map())).toContain('- **UoM**: Unit of Measure');
+    expect(await exportGuideAsMarkdown(makeGuide(), [makeStep()], new Map())).not.toContain('guide.glossary');
+  });
+
   it('puts the expected result after the screenshot, only where there is one', async () => {
     const steps = [makeStep({ expectedResult: 'The form opens' }), makeStep({ id: 'step-2', index: 1 })];
     const md = await exportGuideAsMarkdown(makeGuide(), steps, new Map([['step-1', makeScreenshot('step-1')]]));

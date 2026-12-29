@@ -1,11 +1,13 @@
 import {
   AlignmentType,
+  Bookmark,
   BorderStyle,
   Document,
   ExternalHyperlink,
   Footer,
   Header,
   ImageRun,
+  InternalHyperlink,
   Packer,
   PageNumber,
   Paragraph,
@@ -22,10 +24,11 @@ import {
 import { i18n } from '@/core/env';
 import { type Branding, dataUrlToBytes, fitLogo, loadBranding } from '@/core/export/branding';
 import { type ExportOptions, IMAGE_SCALE_FACTORS, loadExportOptions } from '@/core/export/options';
+import { type GuideSection, guideSections } from '@/core/export/sections';
 import { blobToArrayBuffer, extractDomain, formatDate, stepContext } from '@/core/export/utils';
 import { actionSteps, calloutAccent, isBlock, stepNumbers, tint } from '@/core/guides/blocks';
 import { expectedResultLine } from '@/core/guides/expected-result-line';
-import type { Guide, Screenshot, Step } from '@/core/guides/types';
+import type { GlossaryEntry, Guide, Screenshot, Step } from '@/core/guides/types';
 import { logger } from '@/core/logger';
 import { resolveViewport } from '@/core/screenshot/geometry';
 import { renderScreenshot } from '@/core/screenshot/render';
@@ -45,6 +48,7 @@ const NUM_COL_MM = 22;
 const COL_GAP_MM = 8;
 const TEXT_COL_MM = CONTENT_MM - NUM_COL_MM - COL_GAP_MM;
 const META_COL_MM = 43;
+const TERM_COL_MM = 50;
 const LOGO_MAX_W = px(34);
 const LOGO_MAX_H = px(15);
 const BLOCK_SPACING_AFTER = 200;
@@ -242,12 +246,84 @@ async function buildImageParagraph(
   }
 }
 
-function buildHeadingParagraph(step: Step): Paragraph {
+function buildFrontTitle(text: string, pageBreakBefore = false): Paragraph {
   return new Paragraph({
+    pageBreakBefore,
+    keepNext: true,
+    spacing: { before: 360, after: 120 },
+    children: [new TextRun({ text, bold: true, color: INK, size: HEADING_SIZE, font: DOCX_FONT_FAMILY })],
+  });
+}
+
+function buildGlossary(entries: GlossaryEntry[], ownPage: boolean): Array<Paragraph | Table> {
+  if (entries.length === 0) return [];
+  const cell = (text: string, bold: boolean, width: number, gap: number) =>
+    plainCell(
+      [
+        new Paragraph({
+          spacing: { after: 80 },
+          children: [new TextRun({ text, bold, color: INK, size: 22, font: DOCX_FONT_FAMILY })],
+        }),
+      ],
+      width,
+      gap,
+    );
+  return [
+    buildFrontTitle(i18n.t('guide.glossary'), ownPage),
+    new Table({
+      width: { size: dxa(CONTENT_MM), type: WidthType.DXA },
+      layout: TableLayoutType.FIXED,
+      columnWidths: [dxa(TERM_COL_MM), dxa(CONTENT_MM - TERM_COL_MM)],
+      rows: entries.map(
+        ({ term, meaning }) =>
+          new TableRow({
+            cantSplit: true,
+            children: [cell(term, true, TERM_COL_MM, 4), cell(meaning, false, CONTENT_MM - TERM_COL_MM, 0)],
+          }),
+      ),
+    }),
+  ];
+}
+
+function buildContents(sections: GuideSection[], accent: string): Paragraph[] {
+  if (sections.length === 0) return [];
+  return [
+    buildFrontTitle(i18n.t('outline.title')),
+    ...sections.map(
+      ({ title, anchor }, index) =>
+        new Paragraph({
+          spacing: { after: index === sections.length - 1 ? 480 : 80 },
+          children: [
+            new InternalHyperlink({
+              anchor,
+              children: [
+                new TextRun({
+                  text: `${index + 1}. ${title}`,
+                  color: accent,
+                  underline: { type: UnderlineType.SINGLE, color: accent },
+                  size: 22,
+                  font: DOCX_FONT_FAMILY,
+                }),
+              ],
+            }),
+          ],
+        }),
+    ),
+  ];
+}
+
+function buildHeadingParagraph(step: Step, anchor: string | undefined): Paragraph {
+  const text = new TextRun({
+    text: step.description,
+    bold: true,
+    color: INK,
+    size: HEADING_SIZE,
+    font: DOCX_FONT_FAMILY,
+  });
+  return new Paragraph({
+    keepNext: true,
     border: { bottom: { style: BorderStyle.SINGLE, size: BLOCK_RULE_SIZE, color: INK, space: 4 } },
-    children: [
-      new TextRun({ text: step.description, bold: true, color: INK, size: HEADING_SIZE, font: DOCX_FONT_FAMILY }),
-    ],
+    children: [anchor ? new Bookmark({ id: anchor, children: [text] }) : text],
   });
 }
 
@@ -483,13 +559,27 @@ export async function exportGuideAsDOCX(
       : [];
   const numbers = stepNumbers(steps);
 
-  for (const [i, step] of steps.entries()) {
-    if (i === 0 && opts.cover) {
-      children.push(new Paragraph({ pageBreakBefore: true, spacing: { after: 120 }, children: [] }));
-    }
+  const sections = guideSections(steps);
+  const anchors = new Map(sections.map(({ stepId, anchor }) => [stepId, anchor]));
+
+  children.push(...buildContents(sections, bare(brand.accent)));
+  children.push(...buildGlossary(guide.glossary ?? [], children.length > 0));
+  if ((opts.cover || guide.glossary?.length) && steps.length > 0) {
+    children.push(new Paragraph({ pageBreakBefore: true, spacing: { after: 120 }, children: [] }));
+  }
+
+  for (const step of steps) {
     if (isBlock(step)) {
-      children.push(step.blockType === 'heading' ? buildHeadingParagraph(step) : buildCalloutTable(step));
-      children.push(new Paragraph({ spacing: { after: BLOCK_SPACING_AFTER }, children: [] }));
+      children.push(
+        step.blockType === 'heading' ? buildHeadingParagraph(step, anchors.get(step.id)) : buildCalloutTable(step),
+      );
+      children.push(
+        new Paragraph({
+          keepNext: step.blockType === 'heading',
+          spacing: { after: BLOCK_SPACING_AFTER },
+          children: [],
+        }),
+      );
       continue;
     }
     children.push(
