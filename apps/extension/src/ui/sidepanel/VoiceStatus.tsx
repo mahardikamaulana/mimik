@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react';
-import { i18n } from '#imports';
 import { voiceErrorKey } from '@/core/capture/voice/voice-error-key';
+import { i18n } from '@/core/env';
 import type { PanelVoiceUpdate } from '@/lib/port/types';
 import { MicMeter } from './MicMeter';
 

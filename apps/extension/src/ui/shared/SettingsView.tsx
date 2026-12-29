@@ -25,6 +25,7 @@ import { localStorage } from '@/lib/browser-api/local-storage';
 import { sendMessage } from '@/lib/messaging';
 import { usePromptsRequest } from '@/ui/shared/hooks/use-prompts-request';
 import { useSettingsAutosave } from '@/ui/shared/hooks/use-settings-autosave';
+import { LanguageCard } from '@/ui/shared/LanguageCard';
 import { API_KEYS_ID, openApiKeys } from '@/ui/shared/lib/open-api-keys';
 import { openPromptsEditor } from '@/ui/shared/lib/open-prompts-editor';
 import { requestMicrophoneAccess } from '@/ui/shared/lib/request-microphone-access';
@@ -180,6 +181,7 @@ export function SettingsView({ onBack, onHome, layout = 'column' }: SettingsView
     mcp: <McpCard />,
     appearance: (
       <>
+        <LanguageCard />
         <AppearanceSettings />
         <SettingsCard
           icon={SquareStack}

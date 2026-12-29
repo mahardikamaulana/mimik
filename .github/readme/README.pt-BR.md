@@ -80,7 +80,7 @@ Os pacotes de Linux são x86_64, e gravar precisa de uma sessão X11. No Ubuntu 
 
 O desfoque inteligente e o Me guie precisam de uma página web ao vivo, então são só da extensão. O resto funciona nos dois.
 
-Disponível em alemão, inglês, espanhol, francês, japonês, coreano, português brasileiro, russo, chinês simplificado e chinês tradicional. O idioma das descrições de IA é configurado separadamente, então tu pode usar o Mimik em inglês e gerar os guias em português, ou qualquer combinação.
+Disponível em alemão, inglês, espanhol, francês, indonésio, japonês, coreano, português brasileiro, russo, chinês simplificado e chinês tradicional. O idioma das descrições de IA é configurado separadamente, então tu pode usar o Mimik em inglês e gerar os guias em português, ou qualquer combinação.
 
 > \[!IMPORTANT]
 >

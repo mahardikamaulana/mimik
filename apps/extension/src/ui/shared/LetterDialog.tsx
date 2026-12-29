@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogTitle, LetterStep } from '@mimik/ui';
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 
 export function LetterDialog({ open, onDismiss }: { open: boolean; onDismiss: () => void }) {
   return (

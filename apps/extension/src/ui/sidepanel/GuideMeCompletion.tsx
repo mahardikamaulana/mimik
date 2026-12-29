@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 import { getStepsForGuide } from '@/core/guides/service';
 import type { Step } from '@/core/guides/types';
 import { CheckIcon } from './CheckIcon';

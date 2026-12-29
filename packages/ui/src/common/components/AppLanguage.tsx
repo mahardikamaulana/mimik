@@ -1,31 +1,35 @@
 import { AI_LANGUAGES } from '@mimik/core/capture/ai/prompts';
 import { i18n, localStorage } from '@mimik/core/env';
-import { LanguageLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@mimik/ui';
+import { APP_LOCALES } from '@mimik/core/i18n/app-locale';
 import { useEffect, useState } from 'react';
-import { APP_LOCALES } from '../../main/app-locale';
-import { REOPEN_SETTINGS } from './lib/reopen-settings';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import { LanguageLabel } from './LanguageLabel';
 
-export function AppLanguage() {
+interface AppLanguageProps {
+  automaticLabel: string;
+  onChoose: (language: string) => Promise<void>;
+  className: string;
+}
+
+export function AppLanguage({ automaticLabel, onChoose, className }: AppLanguageProps) {
   const [chosen, setChosen] = useState('system');
 
   useEffect(() => {
     localStorage.get(['appLanguage']).then(({ appLanguage }) => appLanguage && setChosen(appLanguage));
   }, []);
 
-  const change = async (next: string) => {
+  const change = (next: string) => {
     setChosen(next);
-    await localStorage.set({ appLanguage: next });
-    sessionStorage.setItem(REOPEN_SETTINGS, 'general');
-    window.mimik.relocalise();
+    void onChoose(next);
   };
 
   return (
     <Select value={chosen} onValueChange={change}>
-      <SelectTrigger aria-label={i18n.t('desktop.appLanguage')} className="h-9 w-56">
+      <SelectTrigger aria-label={i18n.t('desktop.appLanguage')} className={className}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="system">{i18n.t('desktop.languageSystem')}</SelectItem>
+        <SelectItem value="system">{automaticLabel}</SelectItem>
         {AI_LANGUAGES.filter(({ code }) => APP_LOCALES.some((locale) => locale === code)).map((language) => (
           <SelectItem key={language.code} value={language.code}>
             <LanguageLabel language={language} />

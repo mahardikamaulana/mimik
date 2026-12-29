@@ -81,7 +81,7 @@ Die Linux-Pakete sind x86_64, und für die Aufnahme braucht es eine X11-Sitzung.
 
 Smart Blur und Guide Me brauchen eine echte Webseite, deshalb gibt es sie nur in der Erweiterung. Alles andere funktioniert auf beiden.
 
-Verfügbar auf Deutsch, Englisch, Spanisch, Französisch, Japanisch, Koreanisch, brasilianischem Portugiesisch, Russisch, vereinfachtem Chinesisch und traditionellem Chinesisch. Die Sprache der KI-Beschreibungen stellst du getrennt ein, du kannst Mimik also auf Deutsch laufen lassen und Anleitungen auf Spanisch erzeugen, oder jede andere Kombination.
+Verfügbar auf Deutsch, Englisch, Spanisch, Französisch, Indonesisch, Japanisch, Koreanisch, brasilianischem Portugiesisch, Russisch, vereinfachtem Chinesisch und traditionellem Chinesisch. Die Sprache der KI-Beschreibungen stellst du getrennt ein, du kannst Mimik also auf Deutsch laufen lassen und Anleitungen auf Spanisch erzeugen, oder jede andere Kombination.
 
 > \[!IMPORTANT]
 >

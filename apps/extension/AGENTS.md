@@ -48,6 +48,9 @@ Guide changes cross contexts on the `mimik-guides` BroadcastChannel. The message
 
 ## Things that break quietly
 
+- Import `i18n` from `@/core/env`, never from `#imports`: only core's knows the language picked in
+  Settings. `setAppLanguage` copies that language's packaged messages into storage, where every context
+  reads them; the copy is refreshed on update. A new page awaits `pageLanguage()` before it renders.
 - Every overlay drawn into a page is built by `createOverlayRoot`: a closed shadow root carrying
   `data-mimik-ignore`. Without the attribute, Mimik records and blurs its own UI.
 - `BlurManager.start()` re-checks `active` after every `await` before mounting the panel.

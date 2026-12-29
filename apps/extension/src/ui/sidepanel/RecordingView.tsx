@@ -12,8 +12,8 @@ import {
 } from '@mimik/ui';
 import { EyeOff, Loader2, Pause, Play, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { i18n } from '#imports';
 import type { PauseReason } from '@/core/capture/machine';
+import { i18n } from '@/core/env';
 import { deleteStep, getScreenshotsForSteps, getStepsForGuide } from '@/core/guides/service';
 import type { Screenshot, Step } from '@/core/guides/types';
 import { getActiveTab } from '@/lib/browser-api/get-active-tab';

@@ -83,7 +83,7 @@ Linux packages are x86_64, and recording needs an X11 session. On Ubuntu 24.04 a
 
 Smart blur and Guide Me need a live web page, so they are extension only. Everything else works on both.
 
-Available in German, English, Spanish, French, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, and Traditional Chinese. The AI description language is set separately, so you can run Mimik in English and generate guides in Spanish, or any combination.
+Available in German, English, Spanish, French, Indonesian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, and Traditional Chinese. The AI description language is set separately, so you can run Mimik in English and generate guides in Spanish, or any combination.
 
 > \[!IMPORTANT]
 >

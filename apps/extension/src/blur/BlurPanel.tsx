@@ -1,8 +1,8 @@
 import { Button, Switch } from '@mimik/ui';
 import { EyeOff, MousePointer2, X } from 'lucide-react';
 import { type PointerEvent, useRef, useState } from 'react';
-import { i18n } from '#imports';
 import { PRESET_LABELS, type PresetKey } from '@/core/blur/patterns';
+import { i18n } from '@/core/env';
 
 const PRESET_KEYS: PresetKey[] = ['email', 'phone', 'ssn', 'creditCard', 'ipAddress', 'macAddress'];
 

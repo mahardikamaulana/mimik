@@ -1,7 +1,7 @@
 import { FaviconImg, formatRelativeTime, Tooltip, TooltipContent, TooltipTrigger } from '@mimik/ui';
 import { LayoutDashboard, Star, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 import {
   type GuideChangeEvent,
   getGuideDomain,

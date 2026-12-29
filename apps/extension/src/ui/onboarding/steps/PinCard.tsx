@@ -1,7 +1,7 @@
 import { DemoCursor, MascotIcon } from '@mimik/ui';
 import { Pin, Puzzle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 import { isPinnedToToolbar } from '@/lib/browser-api/is-pinned-to-toolbar';
 import { puzzleIconOffset } from '@/lib/browser-api/puzzle-icon-offset';
 

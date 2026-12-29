@@ -1,6 +1,7 @@
 import { logger } from '@mimik/core/logger';
-import { browser, i18n } from '#imports';
+import { browser } from '#imports';
 import { extractElementMeta } from '@/core/capture/dom/element-meta';
+import { i18n } from '@/core/env';
 import { findElement } from '@/core/guideme/finder';
 import type { GuideMeSession } from '@/core/guideme/session';
 import { BLOCKED_KEY, MANUAL_KEY, REPAIR_KEY, SESSION_KEY, STEP_KEY, setRepair } from '@/core/guideme/session';

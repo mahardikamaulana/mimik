@@ -1,6 +1,6 @@
-import { resolveByLocale } from '@mimik/core/capture/ai/locale';
+import { resolveByLocale } from '@/core/capture/ai/locale';
 
-export const APP_LOCALES = ['en', 'de', 'es', 'fr', 'pt-BR', 'zh-CN', 'ru', 'ja', 'ko', 'zh-TW'] as const;
+export const APP_LOCALES = ['en', 'de', 'es', 'fr', 'pt-BR', 'zh-CN', 'ru', 'ja', 'ko', 'zh-TW', 'id'] as const;
 
 export type AppLocale = (typeof APP_LOCALES)[number];
 

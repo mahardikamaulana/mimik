@@ -1,10 +1,11 @@
 import { logger } from '@mimik/core/logger';
 import { MicButton } from '@mimik/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { browser, i18n } from '#imports';
+import { browser } from '#imports';
 import { resolveVoiceApiKey, VOICE_KEY_SETTINGS } from '@/core/capture/voice/api-key';
 import { micToggleState } from '@/core/capture/voice/mic-toggle-state';
 import { type TranscriptionBlocker, transcriptionBlocker } from '@/core/capture/voice/transcription-blocker';
+import { i18n } from '@/core/env';
 import { getActiveTab } from '@/lib/browser-api/get-active-tab';
 import { localStorage } from '@/lib/browser-api/local-storage';
 import { sendMessage } from '@/lib/messaging';

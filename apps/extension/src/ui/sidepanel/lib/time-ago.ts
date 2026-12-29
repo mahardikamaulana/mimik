@@ -1,4 +1,4 @@
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 
 export function timeAgo(createdAt: number): string {
   const diff = Math.floor((Date.now() - createdAt) / 1000);

@@ -1,9 +1,10 @@
-import { browser, i18n } from '#imports';
+import { browser } from '#imports';
 import type { BlurDetector } from '@/core/blur/detector';
 import { DEFAULT_PRESETS, type PresetKey } from '@/core/blur/patterns';
 import { PageRedactor } from '@/core/blur/redactor';
 import { addRedactStyles, removeRedactStyles } from '@/core/blur/styles';
 import { isMimikElement } from '@/core/capture/dom/element-utils';
+import { i18n } from '@/core/env';
 import { sendMessage } from '@/lib/messaging';
 import { ElementPicker } from '@/page-ui/element-picker';
 import { mountBlurPanel } from './mount-blur-panel';

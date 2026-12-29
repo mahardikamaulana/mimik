@@ -1,4 +1,4 @@
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 import { SadMascot } from './SadMascot';
 
 export function ExitConfirmation({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {

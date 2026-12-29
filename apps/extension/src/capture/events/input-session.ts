@@ -1,5 +1,4 @@
 import { logger } from '@mimik/core/logger';
-import { i18n } from '#imports';
 import { type DOMContext, extractDOMContext } from '@/core/capture/dom/context';
 import { extractElementMeta, type FrozenRect, freezeRect } from '@/core/capture/dom/element-meta';
 import { getFieldLabel, getFieldValue, isRedactedField, isSensitiveField } from '@/core/capture/dom/element-utils';
@@ -7,6 +6,7 @@ import { locateFrame, placeInTab } from '@/core/capture/dom/frame-placement';
 import type { CaptureSink } from '@/core/capture/sink';
 import { buildFallbackDescription } from '@/core/capture/step-description';
 import { typedTitle } from '@/core/capture/typed-title';
+import { i18n } from '@/core/env';
 
 export class InputSession {
   stepId: string | null = null;

@@ -80,7 +80,7 @@ Los paquetes de Linux son x86_64, y grabar necesita una sesión X11. En Ubuntu 2
 
 El desenfoque inteligente y Guíame necesitan una página web en vivo, así que son solo de la extensión. Todo lo demás funciona en ambas.
 
-Disponible en alemán, inglés, español, francés, japonés, coreano, portugués brasileño, ruso, chino simplificado y chino tradicional. El idioma de las descripciones de IA se configura por separado, así que puedes usar Mimik en inglés y generar guías en español, o cualquier combinación.
+Disponible en alemán, inglés, español, francés, indonesio, japonés, coreano, portugués brasileño, ruso, chino simplificado y chino tradicional. El idioma de las descripciones de IA se configura por separado, así que puedes usar Mimik en inglés y generar guías en español, o cualquier combinación.
 
 > \[!IMPORTANT]
 >

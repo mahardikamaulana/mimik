@@ -1,6 +1,6 @@
 import { OnboardingCard, OnboardingChoice, StepNav, type StepProps } from '@mimik/ui';
 import { useEffect, useState } from 'react';
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 import { localStorage } from '@/lib/browser-api/local-storage';
 import { RecordingPicture } from './RecordingPicture';
 

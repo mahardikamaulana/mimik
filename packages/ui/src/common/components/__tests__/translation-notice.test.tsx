@@ -13,7 +13,7 @@ function inLocale(locale: string) {
 describe('TranslationNotice', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it.each(['ja', 'ko', 'zh-TW'])('says %s, still in beta, was translated with AI', (locale) => {
+  it.each(['ja', 'ko', 'zh-TW', 'id'])('says %s, still in beta, was translated with AI', (locale) => {
     inLocale(locale);
     render(<TranslationNotice />);
     expect(screen.getByText('settings.machineTranslated')).toBeInTheDocument();

@@ -1,7 +1,7 @@
 import { configureCore } from '@mimik/core/env';
 import type { Settings, SettingsKey } from '@mimik/core/guides/types';
+import { appLocale } from '@mimik/core/i18n/app-locale';
 import { translate } from '@mimik/core/i18n/translate';
-import { appLocale } from '../main/app-locale';
 import { APP_MESSAGES as MESSAGES } from '../main/app-messages';
 import { mainFetch } from './lib/main-fetch';
 

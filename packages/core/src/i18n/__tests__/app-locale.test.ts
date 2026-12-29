@@ -20,6 +20,10 @@ describe('appLocale', () => {
     expect(appLocale(null, 'zh')).toBe('zh-CN');
   });
 
+  it('follows the system into Indonesian', () => {
+    expect(appLocale(null, 'id-ID')).toBe('id');
+  });
+
   it('falls back to English for a language Mimik does not ship', () => {
     expect(appLocale(null, 'sv-SE')).toBe('en');
   });

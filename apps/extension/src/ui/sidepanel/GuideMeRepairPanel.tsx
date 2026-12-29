@@ -1,6 +1,6 @@
 import { Button } from '@mimik/ui';
 import { Check, MousePointerClick, TriangleAlert } from 'lucide-react';
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 import type { GuideMeRepair } from '@/core/guideme/session';
 import { setRepair } from '@/core/guideme/session';
 import { sendMessage } from '@/lib/messaging';

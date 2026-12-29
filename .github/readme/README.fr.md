@@ -80,7 +80,7 @@ Les paquets Linux sont en x86_64, et l'enregistrement a besoin d'une session X11
 
 Le flou intelligent et Guidez-moi ont besoin d'une page web en direct, ils sont donc réservés à l'extension. Tout le reste marche sur les deux.
 
-Disponible en allemand, anglais, espagnol, français, japonais, coréen, portugais brésilien, russe, chinois simplifié et chinois traditionnel. La langue des descriptions IA se règle séparément, donc tu peux lancer Mimik en anglais et générer les guides en français, ou n'importe quelle combinaison.
+Disponible en allemand, anglais, espagnol, français, indonésien, japonais, coréen, portugais brésilien, russe, chinois simplifié et chinois traditionnel. La langue des descriptions IA se règle séparément, donc tu peux lancer Mimik en anglais et générer les guides en français, ou n'importe quelle combinaison.
 
 > \[!IMPORTANT]
 >

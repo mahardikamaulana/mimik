@@ -1,7 +1,7 @@
 import { OnboardingRow, Switch } from '@mimik/ui';
 import { useEffect, useState } from 'react';
-import { i18n } from '#imports';
 import { PRESET_LABELS, type PresetKey } from '@/core/blur/patterns';
+import { i18n } from '@/core/env';
 import { localStorage } from '@/lib/browser-api/local-storage';
 import { BlurPicture } from './BlurPicture';
 

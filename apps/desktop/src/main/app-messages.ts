@@ -1,15 +1,16 @@
+import type { AppLocale } from '@mimik/core/i18n/app-locale';
 import type { Messages } from '@mimik/core/i18n/translate';
 import de from '@mimik/locales/de.yml';
 import en from '@mimik/locales/en.yml';
 import es from '@mimik/locales/es.yml';
 import fr from '@mimik/locales/fr.yml';
+import id from '@mimik/locales/id.yml';
 import ja from '@mimik/locales/ja.yml';
 import ko from '@mimik/locales/ko.yml';
 import ptBR from '@mimik/locales/pt-BR.yml';
 import ru from '@mimik/locales/ru.yml';
 import zhCN from '@mimik/locales/zh-CN.yml';
 import zhTW from '@mimik/locales/zh-TW.yml';
-import type { AppLocale } from './app-locale';
 
 export const APP_MESSAGES: Record<AppLocale, Messages> = {
   en: en as Messages,
@@ -22,4 +23,5 @@ export const APP_MESSAGES: Record<AppLocale, Messages> = {
   ja: ja as Messages,
   ko: ko as Messages,
   'zh-TW': zhTW as Messages,
+  id: id as Messages,
 };

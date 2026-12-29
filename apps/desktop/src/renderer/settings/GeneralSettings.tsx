@@ -1,9 +1,9 @@
-import { i18n } from '@mimik/core/env';
-import { AppearanceSettings, GitHubCard, Switch, TranslationNotice } from '@mimik/ui';
+import { i18n, localStorage } from '@mimik/core/env';
+import { AppearanceSettings, AppLanguage, GitHubCard, Switch, TranslationNotice } from '@mimik/ui';
 import { Languages, Power } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { AppLanguage } from './AppLanguage';
 import { Card } from './Card';
+import { REOPEN_SETTINGS } from './lib/reopen-settings';
 import { Row } from './Row';
 import { UpdatesCard } from './UpdatesCard';
 
@@ -20,7 +20,15 @@ export function GeneralSettings({ onSaved }: { onSaved: () => void }) {
     <>
       <Card icon={Languages} title={i18n.t('desktop.cardLanguage')}>
         <Row label={i18n.t('desktop.appLanguage')} hint={i18n.t('desktop.appLanguageHint')}>
-          <AppLanguage />
+          <AppLanguage
+            automaticLabel={i18n.t('desktop.languageSystem')}
+            className="h-9 w-56"
+            onChoose={async (language) => {
+              await localStorage.set({ appLanguage: language });
+              sessionStorage.setItem(REOPEN_SETTINGS, 'general');
+              window.mimik.relocalise();
+            }}
+          />
         </Row>
       </Card>
 

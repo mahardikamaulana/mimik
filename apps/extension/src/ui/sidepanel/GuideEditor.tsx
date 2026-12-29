@@ -2,7 +2,7 @@ import { getMostCommonDomain } from '@mimik/core/guides/domain';
 import { BlockCard, EmptyGuideState, FaviconImg, StepCard, Tooltip, TooltipContent, TooltipTrigger } from '@mimik/ui';
 import { ArrowLeft, Maximize2, Play } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { i18n } from '#imports';
+import { i18n } from '@/core/env';
 import { isReplayable } from '@/core/guideme/session';
 import { actionSteps, isBlock, stepNumbers } from '@/core/guides/blocks';
 import { getGuide, onGuidesChanged } from '@/core/guides/service';

@@ -22,6 +22,7 @@ import {
   softDeleteGuide,
 } from '@/core/guides/service';
 import type { Step } from '@/core/guides/types';
+import { appMessages } from '@/lib/app-messages';
 import { getActiveTab } from '@/lib/browser-api/get-active-tab';
 import { localStorage } from '@/lib/browser-api/local-storage';
 import { openSidebar } from '@/lib/browser-api/open-sidebar';
@@ -38,6 +39,7 @@ import { broadcastStateToPanel } from '@/lib/port/broadcast-state-to-panel';
 import { CARD_PORT_NAME, PORT_NAME } from '@/lib/port/constants';
 import { postTo } from '@/lib/port/post-to';
 import { setupPortListener } from '@/lib/port/setup-port-listener';
+import { setAppLanguage } from '@/lib/set-app-language';
 import { TabMessage } from '@/lib/tab-messages';
 import { recordUpdate } from '@/lib/update-notice/record-update';
 import { getActor, getStateUpdate, initActor, initActorFallback, waitUntilReady } from './actor';
@@ -177,6 +179,11 @@ async function startGuideMe(guideId: string) {
 export default defineBackground(() => {
   logger.info('Background service worker started');
 
+  browser.runtime.onInstalled.addListener(async () => {
+    const { appLanguage } = await localStorage.get(['appLanguage']);
+    if (appLanguage) await setAppLanguage(appLanguage);
+  });
+
   browser.runtime.onInstalled.addListener(async (details) => {
     await recordUpdate(details.reason);
     await recordInstall(details.reason);
@@ -232,7 +239,7 @@ export default defineBackground(() => {
       .then(() => sendMessageToTab(tabId, { type: TabMessage.TOGGLE_CARD }))
       .catch(() => openSidebar());
   });
-  initActor().catch(initActorFallback);
+  appMessages.ready.then(initActor).catch(initActorFallback);
   cancelSession();
   registerNavigationListeners();
   registerVoiceListeners(startNarrationIfPossible);

@@ -1,5 +1,5 @@
+import { type AppLocale, appLocale } from '@mimik/core/i18n/app-locale';
 import { translate } from '@mimik/core/i18n/translate';
-import { type AppLocale, appLocale } from './app-locale';
 import { APP_MESSAGES } from './app-messages';
 
 const active: { locale: AppLocale } = { locale: 'en' };

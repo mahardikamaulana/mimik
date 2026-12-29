@@ -1,0 +1,937 @@
+meta:
+  locale: id
+
+app:
+  name: Mimik
+  store_title: "Mimik: Perekam Panduan Langkah demi Langkah"
+  description: "Rekam alur kerja di browser jadi panduan. Edit, beri narasi, ekspor ke video, PDF, atau DOCX. Data tetap lokal, open source."
+
+common:
+  loading: Memuat…
+  cancel: Batal
+  save: Simpan
+  delete: Hapus
+  back: Kembali
+  continue: Lanjutkan
+  skip: Lewati
+  export: Ekspor
+  close: Tutup
+  undo: Urungkan
+  star: Beri bintang
+  unstar: Hapus bintang
+  restore: Pulihkan
+  updated: "Diperbarui ke v$1"
+  whatsNew: Lihat yang baru
+
+sidepanel:
+  connected: Terhubung
+  connecting: Menghubungkan…
+  heroTitle: Apa yang ingin Anda rekam?
+  heroSubtitle: Rekam alur kerja apa pun secara otomatis
+  searchPlaceholder: Cari panduan…
+  recentLabel: Terbaru
+  notRecordable: Buka situs web untuk mulai merekam
+
+library:
+  noGuidesTitle: Belum ada panduan
+  noGuidesSub: Mulai merekam untuk membuat panduan pertama Anda
+  noStarredTitle: Belum ada panduan berbintang
+  noStarredSub: Beri bintang pada panduan agar cepat ditemukan
+  trashEmptyTitle: Sampah kosong
+  trashEmptySub: Bersih mengilap!
+  noMatchingGuides: Tidak ada panduan yang cocok
+  moveToTrash: Pindahkan ke sampah
+  deletePermanently: Hapus permanen
+  openInFullView: Buka tampilan penuh
+  openDashboard: "Buka dasbor"
+  openDashboardHint: "Lihat, impor, dan ekspor panduan di sana"
+  duplicate: Duplikat
+  copyOfTitle: "Salinan $1"
+  duplicateFailed: Panduan ini tidak bisa diduplikat
+  collapseSidebar: Ciutkan bilah samping
+  expandSidebar: Bentangkan bilah samping
+  allGuides: "Semua panduan"
+  starred: Berbintang
+  trash: Sampah
+  searchPlaceholder: Cari panduan…
+
+guideme:
+  live: Aktif
+  roadblock: "Langkah ini tidak ditemukan di halaman. Lakukan sendiri untuk melanjutkan."
+  pickElement: "Pilih ulang elemennya"
+  picking: "Klik elemen yang benar di halaman"
+  pickingField: "Klik kolom yang benar di halaman"
+  repairRetaken: "Langkah diperbaiki dengan screenshot baru. Periksa apakah ada data pribadi di dalamnya."
+  repairKept: "Langkah diperbaiki. Screenshot lamanya tetap dipakai."
+  repairFailed: "Mimik tidak bisa memakai elemen itu. Coba yang lain."
+  repairNoPage: "Mimik tidak bisa bekerja di tab ini. Buka halaman langkah ini, lalu coba lagi."
+  manualStep: "Langkah yang diedit tidak bisa dideteksi. Klik Berikutnya setelah selesai."
+  lookStep: "Tidak ada yang perlu diklik di langkah ini. Lihat dulu, lalu klik Berikutnya."
+  stepOf: "Langkah $1 dari $2"
+  noDescription: Tidak ada deskripsi
+  prev: Sebelumnya
+  next: Berikutnya
+  finish: "Selesai"
+  exitTitle: Mau keluar?
+  exitMessage: "Panduan dan penandanya di halaman akan ditutup."
+  stay: Tetap di sini
+  exit: Keluar
+  guideNotFound: Panduan tidak ditemukan
+
+guidemeCompletion:
+  title: "Selesai, hebat!"
+  stepsCompleted: "$1 langkah selesai."
+  stepsCompletedPlural: "Semua $1 langkah selesai."
+  allDone: "Semua selesai"
+  runAgain: "Jalankan lagi"
+
+recording:
+  capturePaused: Rekaman dijeda
+  capturePausedBlur: Mode blur · rekaman dijeda
+  pauseCapture: Jeda rekaman
+  resumeCapture: Lanjutkan rekaman
+  recording: "Merekam · $1 langkah"
+  recordingPlural: "Merekam · $1 langkah"
+  readyTitle: "Siap merekam"
+  readySub: Klik di halaman untuk mulai
+  finishRecording: "Selesaikan rekaman"
+  finish: Selesai
+  smartBlur: "Blur pintar"
+  discard: Buang
+  deleteStep: Hapus langkah
+  justNow: Baru saja
+  secondsAgo: "$1 dtk lalu"
+  minutesAgo: "$1 mnt lalu"
+
+settings:
+  mcp: "Akses asisten"
+  mcpHint: "Izinkan asisten AI di komputer ini memakai Mimik lewat MCP."
+  mcpAllow: "Izinkan asisten mengendalikan Mimik"
+  mcpAllowHint: "Asisten bisa membaca dan mengedit panduan serta screenshot Anda, dan memulai atau menghentikan rekaman. Yang dibacanya dikirim ke asisten yang Anda hubungkan."
+  mcpReady: "Siap. Asisten di komputer ini bisa terhubung."
+  mcpUnavailable: "Program pembantu tidak berjalan. Pasang sekali dari folder kode sumber Mimik:"
+  mcpBusy: "Browser atau profil lain sudah terhubung. Matikan dulu di sana."
+  mcpRestart: "Satu langkah lagi: mulai ulang Mimik. Tab Mimik yang terbuka akan ditutup, jadi selesaikan dulu rekaman yang berjalan."
+  mcpRestartAction: "Mulai ulang Mimik"
+  cardKeyboard: "Ketikan dan tombol"
+  cardKeyboardHint: "Apa yang ditambahkan keyboard Anda ke panduan."
+  shortcutsHint: "Berfungsi di halaman mana pun yang Anda buka."
+  shortcutsChange: "Ubah di browser"
+  shortcutRecordHint: "Mulai di tab yang sedang Anda lihat."
+  shortcutPauseHint: "Selama merekam."
+  shortcutCaptureHint: "Menyimpan layar sebagai langkah tanpa mengklik, untuk menu yang sedang terbuka."
+  shortcutNotSet: "Belum diatur"
+  shortcutsChangeNote: "Browser menyimpan pintasan di halamannya sendiri."
+  recordKeys: "Rekam pintasan dan tombol khusus"
+  recordKeysHint: "Ctrl+S, Enter, dan sejenisnya menjadi langkah."
+  recordTyping: "Rekam yang Anda ketik"
+  recordTypingHint: "Semua yang Anda ketik di satu kolom menjadi satu langkah."
+  microphoneAccess: "Akses mikrofon"
+  microphoneAccessAsk: "Browser bertanya sekali sebelum Mimik bisa mendengar Anda."
+  microphoneAccessAllow: "Izinkan"
+  title: Pengaturan
+  aiDescriptions: "Deskripsi langkah"
+  aiDescriptionsHint: "Mimik menulis teks tiap langkah dan memberi nama panduan dengan penyedia AI Anda."
+  aiUseFor: "Gunakan AI untuk"
+  aiForSteps: "Deskripsi langkah"
+  aiForStepsHint: "Teks di bawah setiap screenshot."
+  aiForGuide: "Judul dan ringkasan panduan"
+  aiForGuideHint: "Ditulis setelah Anda selesai merekam."
+  aiUnusedNote: "Langkah tetap memakai judul dasar, dan panduan dinamai sesuai situs atau aplikasinya. Narasi dan sulih suara tetap memakai kunci Anda."
+  provider: Penyedia
+  model: Model
+  modelCustom: Model kustom
+  baseUrl: URL dasar
+  ownServerHintOpenai: "Bisa dipakai dengan Ollama, LM Studio, vLLM, atau server apa pun yang kompatibel dengan OpenAI."
+  ownServerHintAnthropic: "Bisa dipakai dengan proxy LiteLLM atau server apa pun yang kompatibel dengan Anthropic."
+  apiKey: "Kunci API"
+  showKey: Tampilkan kunci
+  hideKey: Sembunyikan kunci
+  clearKey: Hapus kunci
+  aiLanguage: "Bahasa deskripsi"
+  aiAdvanced: "Lanjutan"
+  aiAdvancedHint: "Lihat dan ubah prompt yang dikirim Mimik."
+  aiPromptsTitle: "Prompt AI"
+  aiPromptsHint: "Ubah permintaan Mimik ke penyedia AI Anda, atau tambahkan aturan Anda sendiri di bawahnya."
+  aiPromptLabel: "Prompt Mimik"
+  aiPromptDefault: "Bawaan"
+  aiPromptEdited: "Diedit"
+  aiPromptReset: "Kembalikan prompt"
+  aiInstructionsLabel: "Instruksi Anda"
+  aiInstructionsPlaceholder: "mis. Tulis dengan kata ganti Anda. Sebut produknya \"Acme\"."
+  aiCustomised: "Disesuaikan"
+  aiReset: "Kembalikan"
+  aiResetConfirmTitle: "Kembalikan \"$1\"?"
+  aiResetConfirmMessage: "Prompt yang Anda edit dan instruksi untuk bagian ini akan dihapus. Tindakan ini tidak bisa dibatalkan."
+  aiExamplesSwitched: "Contoh diganti ke $1"
+  apiKeys: "Kunci API"
+  aiSection: "AI"
+  ownServer: "Server Anda sendiri"
+  optional: "Opsional"
+  serverSpeaks: "Kompatibel dengan"
+  serverHeaders: "Header"
+  headerName: "Nama header"
+  headerValue: "Nilai"
+  addHeader: "Tambah header"
+  removeHeader: "Hapus header"
+  protocolOpenai: "OpenAI"
+  protocolAnthropic: "Anthropic"
+  noServer: "Belum ada alamat server."
+  voiceServerNeedsOpenai: "Narasi memerlukan server yang kompatibel dengan OpenAI."
+  transcriptionModel: "Model transkripsi"
+  noKeyFor: "Belum ada kunci $1."
+  addOneInKeys: "Tambahkan di Kunci API."
+  addKey: "Tambah kunci"
+  noKey: "Tidak ada kunci"
+  voiceover: "Sulih suara video"
+  voiceoverHint: "Mimik membacakan teks tiap langkah di video yang diekspor."
+  voiceoverServerNeedsOpenai: "Sulih suara memerlukan server yang kompatibel dengan OpenAI."
+  voiceoverLanguage: "Bahasa"
+  voiceoverLanguageAuto: "Otomatis"
+  voiceSample: "Uji suara"
+  voiceSampleStop: "Hentikan"
+  voiceSampleLoading: "Membuat contoh suara…"
+  voiceSampleText: "Seperti inilah sulih suara panduan Anda akan terdengar."
+  voiceSampleFailed: "Uji suara gagal: $1"
+  voiceSampleUnreadable: "Jawabannya bukan audio yang bisa diputar Mimik."
+  voiceSampleCheckVoice: "Server tidak memberi alasan. Periksa apakah model ini punya suara dengan nama tersebut."
+  voice: "Suara"
+  voiceNarrationHint: "Jelaskan alur kerjanya sambil berbicara, dan Mimik menulis tiap langkah dari ucapan Anda."
+  voiceNarration: "Narasi suara"
+  aiNoKey: "Tanpa kunci API, langkah mendapat deskripsi dasar berdasarkan aturan."
+  microphone: Mikrofon
+  microphoneDefault: Bawaan sistem
+  microphoneNeedsAccess: Izinkan akses mikrofon untuk melihat nama perangkat Anda.
+  microphoneGrantAccess: Izinkan akses mikrofon
+  microphoneNone: "Mikrofon tidak ditemukan. Sambungkan satu agar muncul di sini."
+  microphoneUnavailable: Mikrofon tidak tersedia
+  microphoneMissing: "Mikrofon pilihan Anda tidak tersambung. Memakai bawaan sistem."
+  microphoneTest: Uji mikrofon
+  microphoneStatusAllowed: Diizinkan
+  microphoneStatusBlocked: Diblokir
+  microphoneStatusPending: Belum diizinkan
+  microphoneBlocked: "Mikrofon diblokir. Klik ikon di kiri bilah alamat, lalu ubah Mikrofon menjadi Izinkan."
+  microphoneUnblockHow: Bagaimana cara membuka blokirnya?
+  microphoneTestStop: Hentikan uji
+  microphoneTestFailed: "Mikrofon itu tidak bisa dibuka. Coba yang lain."
+  targetColor: "Sorotan klik"
+  brandColor: "Warna merek"
+  targetColorHint: "Garis di sekeliling elemen yang Anda klik."
+  brandColorHint: "Warna aksen di panduan yang diekspor."
+  branding: "Merek pada ekspor"
+  logoAndFooter: "Logo dan footer"
+  logoAndFooterHint: "Tampil di setiap panduan yang Anda ekspor."
+  brandLogo: "Logo"
+  uploadLogo: "Unggah logo"
+  replaceLogo: "Ganti"
+  removeLogo: "Hapus logo"
+  footerLine: "Teks footer"
+  footerLinePlaceholder: "mis. Rahasia · Hanya untuk internal"
+  footerPresetConfidential: "Rahasia · Hanya untuk internal"
+  footerPresetNoDistribute: "Jangan disebarluaskan"
+  attribution: 'Tampilkan "Dibuat dengan Mimik"'
+  saveSettings: "Simpan pengaturan"
+  saved: Tersimpan
+  validatingKey: "Memeriksa kunci…"
+  keyValid: Kunci API terverifikasi.
+  keyChecking: "Memeriksa…"
+  keyVerified: "Terverifikasi"
+  keyRejected: "Ditolak"
+  keyOffline: "Tidak terjangkau"
+  keyCheckModel: "Periksa model"
+  keyInvalid: "Penyedia menolak kunci ini. Periksa lalu coba lagi."
+  keyModelRequired: Pilih model sebelum memeriksa kunci ini.
+  keyModelInvalid: Model yang dipilih tidak tersedia dari penyedia ini.
+  checkKey: Periksa kunci
+  keyCannotSpend: "Kunci ini tidak punya kredit. Hanya model gratis yang bisa dipakai."
+  keyUnreachable: "Penyedia tidak bisa dihubungi. Periksa koneksi Anda."
+  modelsFound: "$1 model tersedia"
+  smartBlur: "Blur pintar"
+  version: "Versi $1"
+  reportBug: "Laporkan bug"
+  machineTranslated: "Bahasa ini diterjemahkan dengan AI, jadi mungkin ada kata yang kurang tepat. Menemukan kesalahan? Buka pull request di GitHub."
+  fixTranslation: "Perbaiki terjemahan"
+  languageBeta: "Beta"
+  languageBrowser: "Sama dengan browser"
+  aboutSection: "Tentang"
+  appearance: "Tampilan"
+  appearanceHint: "Terang, gelap, atau sama dengan sistem Anda."
+  recordingControls: "Kontrol rekaman"
+  recordingControlsHint: "Tempat tombol Selesai, Jeda, dan langkah terbaru tampil selama merekam. Dengan kartu, lebar halaman tetap penuh."
+  recordingInPanel: "Panel samping"
+  recordingInCard: "Kartu di halaman"
+  themeSystem: "Sistem"
+  themeLight: "Terang"
+  themeDark: "Gelap"
+  starCtaTitle: "Suka dengan Mimik?"
+  starCtaMessage: "Bintang di GitHub membantu orang lain menemukan Mimik."
+  starOnGithub: Beri bintang di GitHub
+
+blurPresets:
+  email: Email
+  phoneNumbers: "Nomor telepon"
+  ssn: SSN
+  creditCard: "Kartu kredit"
+  ipAddress: "Alamat IP"
+  macAddress: "Alamat MAC"
+
+desktop:
+  collapse: "Ciutkan"
+  expand: "Bentangkan"
+  starting: "Memulai…"
+  capturingStep: "Merekam langkah $1"
+  tipArmed: "Setiap klik disimpan sebagai langkah."
+  tipPaused: "Tidak ada yang direkam selama dijeda."
+  tipWaiting: "Klik pertama Anda akan muncul di sini."
+  tipLabel: "Tips:"
+  hintStartStop: "tekan $1 untuk memulai dan berhenti."
+  hintCapture: "tekan $1 untuk merekam tanpa mengklik."
+  micAccessAsk: "macOS bertanya sekali sebelum Mimik bisa mendengar Anda."
+  micAccessRefused: "Ditolak. Aktifkan Mimik di Privasi & Keamanan."
+  armed: Siap
+  screenshotDelay: Jeda screenshot
+  keepClicksBeyondArea: Rekam klik di luar area
+  keepClicksBeyondAreaHint: "Dalam mode Area, klik di luar area tetap menjadi langkah, dengan bingkai area tersebut."
+  guideInApp: "Panduan di $1"
+  capturingSection: Perekaman
+  milliseconds: ms
+  captureMode: Yang direkam
+  modeWindow: Jendela
+  modeScreen: Layar
+  modeArea: Area
+  drawArea: "Seret untuk menggambar area rekaman"
+  startSheetTitle: Mulai merekam
+  permissionsTitle: "Izinkan Mimik merekam"
+  permissionsIntro: "Mimik memerlukan dua izin sebelum bisa merekam."
+  permissionAccessibility: "Aksesibilitas"
+  permissionAccessibilityHint: "Agar Mimik bisa melihat yang Anda klik dan ketik."
+  permissionScreen: "Perekaman Layar"
+  permissionScreenHint: "Agar Mimik bisa mengambil screenshot tiap langkah."
+  permissionScreenRestart: "Mulai ulang Mimik agar izin ini aktif."
+  permissionRestart: "Mulai ulang Mimik"
+  moreStepsAfter: "Langkah baru disisipkan setelah langkah $1."
+  moreStepsFirst: "Langkah baru disisipkan sebelum langkah 1."
+  startButton: Mulai
+  shortcutsSection: "Pintasan"
+  generalSection: "Umum"
+  appLanguage: "Bahasa aplikasi"
+  appLanguageHint: "Bahasa tampilan Mimik. Deskripsi langkah punya pengaturan bahasa sendiri."
+  languageSystem: "Sama dengan sistem"
+  cardLanguage: "Bahasa"
+  cardStartup: "Saat mulai"
+  cardUpdates: "Pembaruan"
+  startAtLogin: "Mulai saat login"
+  startAtLoginHint: "Mimik terbuka di tray, tanpa jendela."
+  startAtLoginHintMac: "Mimik terbuka saat Anda login."
+  version: "Versi $1"
+  versionHint: "Mimik memeriksa pembaruan selama berjalan."
+  checkUpdates: "Periksa pembaruan"
+  lastChecked: "Terakhir diperiksa $1"
+  checking: "Memeriksa…"
+  downloading: "Mengunduh $1%"
+  restartToUpdate: "Mulai ulang untuk memperbarui"
+  versionAvailable: "Versi $1 tersedia"
+  versionDownloaded: "Versi $1 sudah diunduh"
+  tryAgain: "Coba lagi"
+  updatesUnavailable: "Pembaruan belum tersedia untuk versi ini"
+  restart: "Mulai ulang"
+  trayChecking: "Memeriksa pembaruan…"
+  trayDownloading: "Mengunduh pembaruan $1%"
+  trayQuit: "Keluar dari Mimik"
+  trayRecording: "Mimik sedang merekam. Klik untuk menyelesaikan."
+  cannotRecord: "Mimik tidak bisa merekam"
+  needsX11: "Merekam aplikasi lain memerlukan sesi X11. Keluar dari akun, pilih sesi Xorg atau X11 di layar login, lalu buka Mimik lagi. Untuk merekam di browser, gunakan ekstensi Mimik."
+  getExtension: "Dapatkan ekstensi"
+  updateReady: "Pembaruan siap"
+  updateReadyMessage: "Mulai ulang Mimik untuk memasang versi $1."
+  later: "Nanti"
+  updateFailed: "Server pembaruan tidak bisa dihubungi"
+  upToDate: "Versi Anda sudah terbaru"
+  cardScreenshots: "Screenshot"
+  cardGlobalKeys: "Tombol global"
+  cardGlobalKeysHint: "Berlaku di semua aplikasi selama Mimik berjalan."
+  zoomLevel: "Zoom ke arah klik"
+  zoomLevelHint: "Rekaman baru dimulai dari sini. Otomatis membuat ukuran semua langkah sama."
+  zoomAuto: "Otomatis"
+  zoomGuide: "Zoom"
+  typingDebounce: "Tutup langkah mengetik setelah"
+  typingDebounceHint: "Jeda selama ini mengakhiri langkah mengetik."
+  cardScreenshotsHint: "Apa yang ditampilkan screenshot tiap langkah."
+  captureModeHint: "Jendela mengikuti aplikasi yang Anda klik."
+  screenshotDelayHint: "Tunggu sebelum mengambil screenshot, untuk menu yang beranimasi."
+  seconds: "dtk"
+  shortcutRecord: "Mulai atau selesaikan rekaman"
+  shortcutPause: "Jeda atau lanjutkan"
+  shortcutCapture: "Rekam satu langkah sekarang"
+  shortcutPress: "Tekan tombol…"
+  shortcutClear: "Hapus"
+
+guide:
+  guideMe: "Pandu Saya"
+  untitled: "Panduan tanpa judul"
+  writingTitle: Menulis judul dari langkah yang direkam...
+  writingDescription: "Menulis deskripsi…"
+  notFound: "Panduan tidak ditemukan"
+  stepCount: "$1 langkah"
+  stepCountPlural: "$1 langkah"
+  pageOf: "$1 / $2"
+  onDomain: "Panduan di $1"
+  newGuide: "Panduan baru"
+  expectedResult: Hasil yang diharapkan
+  expectedResultText: "Hasil yang diharapkan: $1"
+  expectedResultPlaceholder: "Apa yang terlihat setelah langkah ini?"
+
+sort:
+  recentFirst: Terbaru dulu
+  oldestFirst: Terlama dulu
+  alphaAZ: "A–Z"
+  mostSteps: Langkah terbanyak
+  gridView: Tampilan kisi
+  listView: Tampilan daftar
+
+search:
+  recent: "Terbaru"
+  results: "$1 panduan"
+  resultsOne: "1 panduan"
+  noMatch: "Tidak ada panduan yang cocok dengan “$1”"
+  noMatchHint: "Coba kata dari judul atau langkah panduan, atau situs dan aplikasi yang dibahasnya."
+  noGuidesYet: Belum ada panduan
+
+confirmDelete:
+  title: "Hapus panduan?"
+  message: Panduan ini akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.
+  confirm: Hapus permanen
+
+editor:
+  guideHost: Alamat situs web
+  guideHostInvalid: "Masukkan alamat web seperti https://example.com"
+  backToLibrary: Kembali ke pustaka
+  openInDashboard: Buka
+  openInDashboardHint: Buka di dasbor untuk mengedit atau mengekspor
+  guideMe: "Pandu Saya"
+  guideMeUnavailable: Tidak ada langkah yang bisa diputar ulang di panduan ini
+  deleteThisStep: "Hapus langkah ini?"
+  selectStep: Pilih langkah
+  selectedCount: "$1 dipilih"
+  deleteSelectedStep: "Hapus $1 langkah yang dipilih?"
+  deleteSelectedSteps: "Hapus $1 langkah yang dipilih?"
+  copyTo: Salin ke
+  deselect: Batalkan pilihan
+  copyStepTo: "Salin 1 langkah ke…"
+  copyStepsTo: "Salin $1 langkah ke…"
+  copyStepsHint: "Screenshot, blur, dan hasil edit ikut disalin. Panduan ini tidak berubah."
+  searchGuidesToCopyTo: Cari panduan berdasarkan judul
+  allGuides: Semua panduan
+  sameSite: Situs yang sama
+  sameApp: Aplikasi yang sama
+  newGuide: Panduan baru
+  noGuidesToCopyTo: Tidak ada panduan yang cocok
+  copyStep: Salin 1 langkah
+  copySteps: "Salin $1 langkah"
+  copyStepsFailed: Langkah ini tidak bisa disalin. Coba lagi.
+  stepCopied: "1 langkah disalin dari “$2”"
+  stepsCopied: "$1 langkah disalin dari “$2”"
+  newStep: Baru
+  replayUnconfirmed: "Klik ini mungkin tidak sampai ke halaman saat merekam."
+  copyScreenshot: Salin screenshot
+  screenshotCopied: Tersalin
+  copyScreenshotFailed: "Screenshot tidak bisa disalin. Coba lagi."
+  duplicate: Duplikat
+  duplicateStep: Duplikat langkah
+  duplicateBelow: Duplikat di bawah
+  duplicateAbove: Duplikat di atas
+  duplicateToStep: Ke langkah
+  duplicateGo: Lanjut
+  duplicateLandsAt: "langkah $1"
+  duplicateFailed: Tidak bisa diduplikat. Coba lagi.
+  noScreenshot: Tidak ada screenshot
+  edit: Edit
+  done: Selesai
+  versionHistory: Riwayat versi
+  moreActions: Tindakan lainnya
+  generateDescription: Buat deskripsi
+  regenerateDescription: Buat ulang deskripsi
+  generatingDescription: "Membuat…"
+  descriptionPlaceholder: Tambahkan deskripsi
+  descriptionErrorNoApiKey: "Tambahkan kunci API AI di Pengaturan untuk membuat deskripsi."
+  descriptionErrorNoSteps: "Panduan ini tidak punya langkah berdeskripsi untuk diringkas."
+  descriptionErrorFailed: Deskripsi tidak bisa dibuat. Coba lagi.
+  descriptionErrorSaveFailed: "Deskripsi baru tidak bisa disimpan. Coba lagi."
+  writingStepDescription: "Menulis deskripsi…"
+  transcribingStepDescription: "Mentranskripsi ucapan Anda…"
+  rewriteAskAi: Tanya AI
+  rewritePlaceholder: "Beri tahu AI cara mengedit teks ini…"
+  rewriteEnter: Enter
+  rewriteShorter: Lebih singkat
+  rewriteDetail: Lebih rinci
+  rewriteGrammar: Perbaiki tata bahasa
+  rewriteFormal: Lebih formal
+  rewriteCasual: Lebih santai
+  rewriteReplace: Ganti
+  rewriteDiscard: Buang
+  rewriteErrorNoApiKey: "Tambahkan kunci API AI di Pengaturan untuk menulis ulang teks."
+  rewriteErrorFailed: Teks yang dipilih tidak bisa ditulis ulang. Coba lagi.
+  rewriteErrorStale: Teksnya sudah berubah. Pilih lagi.
+  restoreSpoken: Pulihkan ucapan Anda
+
+capture:
+  recordSteps: Rekam langkah
+  moreStepsTitle: Rekam langkah tambahan
+  moreStepsBody: Langkah baru disisipkan di sini. Pilih tab yang akan direkam.
+  newCaptureBody: Pilih tab yang akan direkam.
+  startCapture: Mulai merekam
+  thisTab: Tab ini
+  noRecordableTabs: Tidak ada tab yang bisa direkam di jendela ini.
+
+blocks:
+  add: Tambah blok
+  heading: Judul bagian
+  callout: Catatan
+  headingPlaceholder: Judul bagian
+  calloutPlaceholder: Tulis catatan
+  deleteHeading: "Hapus judul bagian ini?"
+  deleteCallout: "Hapus catatan ini?"
+  variantInfo: Info
+  variantWarning: Peringatan
+  variantError: Kesalahan
+  variantSuccess: Berhasil
+  variantCustom: Kustom
+
+history:
+  title: "Riwayat versi"
+  current: Saat ini
+  restore: Pulihkan
+  unchangedVersions: "Versi tanpa perubahan ($1)"
+  readOnlyBanner: "Anda sedang melihat versi sebelumnya. Tutup riwayat versi untuk kembali."
+  loadError: Riwayat versi tidak bisa dimuat. Coba lagi.
+  restoreError: Tidak bisa dipulihkan. Coba lagi sebentar lagi.
+  storageFull: Penyimpanan tidak cukup untuk menyimpan titik pemulihan. Hapus satu panduan, lalu coba lagi.
+  empty: "Belum ada versi sebelumnya. Edit panduan untuk membuatnya."
+  nameVersion: Beri nama versi ini
+  namePlaceholder: Nama versi
+  allVersions: Semua versi
+  namedOnly: Hanya versi bernama
+  emptyNamed: "Belum ada versi bernama."
+  renameError: Nama itu tidak bisa disimpan. Coba lagi.
+  changeTitle: Judul diubah
+  changeStepAdded: "$1 langkah ditambahkan"
+  changeStepsAdded: "$1 langkah ditambahkan"
+  changeStepRemoved: "$1 langkah dihapus"
+  changeStepsRemoved: "$1 langkah dihapus"
+  changeStepEdited: "$1 langkah diedit"
+  changeStepsEdited: "$1 langkah diedit"
+  changeStepReordered: Urutan langkah diubah
+  changeLink: "$1 tautan diubah"
+  changeLinks: "$1 tautan diubah"
+  changeImageReplaced: "$1 gambar diganti"
+  changeImagesReplaced: "$1 gambar diganti"
+  changeImageCropped: "$1 gambar dipotong"
+  changeImagesCropped: "$1 gambar dipotong"
+  changeImageAnnotated: "$1 gambar diberi anotasi"
+  changeImagesAnnotated: "$1 gambar diberi anotasi"
+  changeImageBlurred: "$1 gambar diburamkan"
+  changeImagesBlurred: "$1 gambar diburamkan"
+  changeAltText: Teks alternatif diedit
+
+emptyGuide:
+  title: Panduan ini kosong
+  subtitle: "Rekam langkah untuk mengisinya"
+
+blurPanel:
+  title: "Blur pintar"
+  manualMode: "Mode manual"
+  selectElements: Pilih elemen yang akan diburamkan
+  clickToBlur: "Klik untuk memburamkan"
+  done: Selesai
+  doneResume: "Selesai · Lanjutkan rekaman"
+  resetAll: "Atur ulang semua"
+
+screenshotView:
+  zoomIn: Perbesar
+  zoomOut: Perkecil
+  saved: Tersimpan
+  editMenu: Edit screenshot
+  downloadEdited: "Gambar yang diedit"
+  downloadOriginal: "Gambar asli"
+  edit: "Edit"
+  addImage: Tambah gambar
+  replaceImage: Ganti gambar
+  replaceHint: "Pilih gambar baru untuk langkah ini"
+  replaceDrop: "Klik untuk mencari atau jatuhkan gambar di sini"
+  replaceFormats: "PNG, JPG, atau WebP"
+  download: Unduh
+  deleteImage: Hapus gambar
+  deleteConfirm: "Hapus screenshot ini? Tindakan ini tidak bisa dibatalkan."
+  imageDeleted: Gambar dihapus
+  altButton: ALT
+  altLabel: Teks alternatif
+  altPlaceholder: Jelaskan gambar ini untuk pembaca layar
+
+annotationEditor:
+  title: Edit screenshot
+  toolBox: Kotak
+  toolArrow: Panah
+  toolText: Teks
+  toolSelect: "Pilih"
+  addTarget: "Tambah target klik"
+  toolRedact: Sensor
+  toolCrop: Potong
+  colorLabel: "Warna"
+  textPlaceholder: Ketik sesuatu…
+  targetBorder: Gaya garis tepi
+  modeAnnotate: "Anotasi"
+  toolLine: "Garis"
+  duplicate: "Duplikat"
+  toolEllipse: "Elips"
+  lineColor: "Warna garis"
+  fillColor: "Warna isi"
+  lineWidth: "Tebal garis"
+  cornerRadius: "Radius sudut"
+  font: "Font"
+  bold: "Tebal"
+  italic: "Miring"
+  lineHeight: "Tinggi baris"
+  width_none: "Tanpa garis tepi"
+  width_xs: "Ekstra kecil"
+  width_sm: "Kecil"
+  width_ms: "Agak kecil"
+  width_md: "Sedang"
+  width_ml: "Agak besar"
+  width_lg: "Besar"
+  width_xl: "Ekstra besar"
+  zoom: "Zoom"
+  cropHint: "Seret untuk memotong, atau seret sudutnya untuk mengubah ukuran"
+  resetCrop: "Atur ulang potongan"
+  arrowEnd: "Ujung panah"
+  fontSize: "Ukuran font"
+  undo: "Urungkan"
+  redo: "Ulangi"
+  end_none: "Tidak ada"
+  end_bar: "Garis"
+  end_arrow: "Panah"
+  end_arrow_solid: "Panah penuh"
+  end_circle: "Lingkaran"
+  end_circle_solid: "Lingkaran penuh"
+  end_square: "Persegi"
+  end_square_solid: "Persegi penuh"
+  done: Selesai
+
+exportPreview:
+  voiceover: "Sulih suara"
+  voiceoverHint: "Bacakan setiap langkah. Langkah ditahan sampai suaranya selesai."
+  audio: "Audio"
+  audioSilent: "Tanpa suara"
+  audioNarrated: "Dengan narasi"
+  voiceoverNoKey: "Tambahkan kunci sulih suara atau server Anda sendiri di Pengaturan untuk memberi narasi pada video."
+  videoLength: "Durasi video $1"
+  videoLengthVoice: "Durasi video $1 → $2 dengan sulih suara"
+  voiceoverCost: "$1 klip · sekitar $2 karakter untuk disintesis"
+  voiceoverFailed: "Sulih suara gagal. Periksa kunci API di Pengaturan."
+  voiceoverNoAudioCodec: "Videonya tanpa suara. Browser ini tidak bisa menambahkan audio ke video."
+  voiceoverNoKeySkip: "Videonya tanpa suara. Tambahkan kunci API sulih suara di Pengaturan."
+  voiceoverNothingToSay: "Videonya tanpa suara. Panduan ini tidak punya teks untuk dibacakan."
+  narrating: "Menarasikan langkah $1 dari $2"
+  preparingVoiceover: "Menyiapkan sulih suara"
+  stepDescriptions: "Teks langkah"
+  stepDescriptionsHint: "Tampilkan teks langkah di setiap gambar video"
+  stepNumbers: "Nomor langkah"
+  stepNumbersHint: "Awali teks tiap langkah di video dan GIF dengan nomornya"
+  resolution: "Kualitas video"
+  gifQuality: "Kualitas GIF"
+  gif_low: "Rendah"
+  gif_medium: "Sedang"
+  gif_high: "Tinggi"
+  res_720p: "720p"
+  res_1080p: "1080p"
+  title: "Pratinjau ekspor"
+  cover: "Halaman sampul"
+  coverHint: "Lembar pertama terpisah berisi judul dan rinciannya"
+  screenshots: "Screenshot"
+  screenshotsHint: "Matikan untuk dokumen ringkas berisi teks saja"
+  stepUrls: "Tautan langkah"
+  stepUrlsHint: "Tampilkan alamat halaman tempat tiap langkah terjadi"
+  imageScale: "Ukuran screenshot"
+  scale_small: "Kecil"
+  scale_medium: "Sedang"
+  scale_large: "Besar"
+  download: "Ekspor $1"
+  rendering: "Memperbarui pratinjau"
+  videoReady: "$1 langkah · sekitar $2 menit video"
+  videoReadyHint: "Panduan panjang tidak diproses otomatis. Pratinjau mencakup semua langkah."
+  videoGenerate: "Buat pratinjau"
+  modeDocument: "Dokumen"
+  modeVideo: "Video"
+  encodingVideo: "Memproses pratinjau video"
+  videoFailed: "Pratinjau video tidak bisa dibuat"
+  bundle: "File Mimik"
+  bundleHint: "File .mimik yang bisa diimpor dan diedit orang lain"
+  bundleStripInputs: "Hapus teks yang diketik"
+  bundleStripInputsHint: "Menghapusnya dari teks langkah dan tautan. Screenshot tetap menampilkan isi layar."
+  bundleUrls: "Rincian tautan"
+  url_origin: "Situs"
+  url_path: "Halaman"
+  url_full: "Lengkap"
+  bundleRedactionNote: "Area yang diburamkan dihapus dari gambar yang diekspor."
+  bundleTypedWarning: "$1 screenshot menampilkan teks yang Anda ketik. Buramkan sebelum dibagikan."
+  bundleTypedWarningPlural: "$1 screenshot menampilkan teks yang Anda ketik. Buramkan sebelum dibagikan."
+videoPlayer:
+  stepCount: "$1 langkah"
+  previousStep: "Langkah sebelumnya"
+  nextStep: "Langkah berikutnya"
+  speed: "Kecepatan putar"
+  mute: "Bisukan"
+  unmute: "Bunyikan"
+  spoken: "Langkah bernarasi"
+  play: "Putar"
+  pause: "Jeda"
+  fullscreen: "Layar penuh"
+  exitFullscreen: "Keluar dari layar penuh"
+
+exportMenu:
+  docx: DOCX
+  html: HTML
+  markdown: Markdown
+  pdf: PDF
+  gif: GIF
+  video: Video
+  cancelProgress: "Batal · $1%"
+  bundle: "File Mimik"
+
+onboarding:
+  getStarted: Mulai
+  blurTitle: "Blur pintar"
+  openMimik: Buka Mimik
+  letterHello: "Satu hal lagi 👋"
+  letterNote: "Pesan dari tim kami 👋"
+  letterThanks: "Kami harus mengatakannya: $1 Beberapa minggu terakhir, bintang GitHub Mimik melonjak, dan itu semua berkat Anda. Anda membagikannya ke teman, rekan kerja, dan komunitas, dan kami sungguh kagum."
+  letterThankYou: "terima kasih."
+  letterWorld: "Bagian terbaik dari membangun Mimik adalah melihat orang di seluruh dunia memakainya. Semoga Mimik terus menghemat waktu dan uang Anda, dan menjaga data Anda di tempat yang semestinya: bersama Anda. Punya ide, permintaan fitur, atau masukan? $1. Kami membaca semuanya."
+  letterSayHi: "Sapa kami di GitHub"
+  letterNewsTitle: "🚀 Kabar besar: Mimik Desktop sudah hadir!"
+  letterNewsBody: "Semua yang Anda sukai dari ekstensi Mimik, kini langsung di desktop Anda."
+  letterNewsAction: "Unduh Mimik Desktop"
+  letterPromiseTitle: "Pertama, sebuah janji"
+  letterPromise: "Mimik akan selalu gratis dan berlisensi MIT. Tanpa jebakan atau fitur berbayar di kemudian hari. Itu janji kami kepada Anda dan komunitas luar biasa yang tumbuh di sekitarnya."
+  letterAskTitle: "Dan sebuah permintaan kecil 🙏"
+  letterAskIntro: "Mimik berkembang berkat Anda, jadi mohon teruskan:"
+  letterAskWrite: "Tulis tentang Mimik di blog, buletin, atau media sosial Anda (terutama Reddit, kami suka Reddit!)"
+  letterAskVideo: "Buat tutorial atau panduan di YouTube"
+  letterAskFriend: "Beri tahu teman atau rekan kerja yang akan menyukainya"
+  letterSponsor: "Setiap artikel, video, dan sebutan membantu lebih banyak orang menemukan Mimik, dan kami melihat serta menghargai semuanya. Ingin membantu lebih jauh? Anda bisa $1. Setiap dukungan, besar atau kecil, membantu proyek ini terus berkembang."
+  letterSponsorLink: "mensponsori Mimik di GitHub"
+  letterSignoff: "Salam hangat,"
+  letterTeam: "Tim Westpoint ❤️"
+  helloTitle: "Terima kasih sudah memasang Mimik!"
+  helloMessage: "Kerjakan tugas sekali seperti biasa, dan Mimik mengubah setiap klik menjadi langkah dengan screenshot. Mari kita siapkan, hanya perlu semenit."
+  chipDevice: "Berjalan di perangkat Anda"
+  chipAccount: "Tanpa akun"
+  chipFree: "Gratis & MIT"
+  loginWelcome: "Selamat datang kembali"
+  loginReady: "Mimik siap"
+  writeTitle: "Bagaimana Mimik menulis langkah Anda?"
+  writeMessage: "Setiap klik menjadi langkah dengan screenshot. Pilih cara teksnya ditulis. Anda bisa mengubahnya kapan saja di Pengaturan."
+  basicTitle: "Judul dasar"
+  basicMessage: "Judul jelas dari yang Anda klik. Langsung berfungsi tanpa pengaturan."
+  basicBest: "Cocok untuk mencoba Mimik sekarang"
+  basicExample: "Klik \"Billing\""
+  aiChoiceTitle: "Deskripsi AI"
+  aiChoiceMessage: "Kalimat lengkap dari penyedia AI Anda, dengan kunci Anda sendiri. Narasi suara juga ikut aktif."
+  aiChoiceMessageNoVoice: "Kalimat lengkap dari penyedia AI Anda, dengan kunci Anda sendiri."
+  aiBest: "Cocok untuk panduan yang Anda bagikan"
+  aiExample: "Buka Billing untuk melihat tagihan dan paket Anda"
+  exampleMeta: "Langkah 2 · Billing"
+  recordTitle: "Di mana kontrol rekaman ditampilkan?"
+  recordMessage: "Tombol Selesai, Jeda, dan langkah terbaru tetap mudah dijangkau selama merekam. Anda bisa mengubahnya kapan saja di Pengaturan."
+  panelMessage: "Panel di samping halaman berisi kontrol dan langkah Anda. Terbuka saat Anda mengklik ikon Mimik."
+  panelBest: "Cocok untuk layar lebar"
+  cardMessage: "Kartu kecil mengambang di atas halaman, jadi lebar halaman tetap penuh. Klik ikon Mimik untuk memunculkannya."
+  cardBest: "Cocok untuk laptop"
+  keyPrivacy: "Kunci Anda tetap di perangkat ini dan hanya dikirim ke penyedia yang Anda pilih."
+  voiceToggleTitle: "Narasi suara"
+  voiceToggleHint: "Ucapkan yang sedang Anda lakukan; Mimik menempelkannya ke langkah berikutnya."
+  voiceNeedsKey: "Narasi memakai OpenAI atau Groq untuk mengubah ucapan menjadi teks. Tambahkan kunci salah satunya."
+  makeTitle: "Sesuaikan dengan Anda"
+  makeMessage: "Semuanya opsional. Anda bisa mengubahnya nanti di Pengaturan."
+  brandTitle: "Merek Anda pada ekspor"
+  brandHint: "Logo dan warna Anda di setiap panduan PDF dan HTML yang diekspor."
+  blurHint: "Buramkan detail sensitif di screenshot sebelum apa pun keluar dari perangkat Anda."
+  readyTitle: "Anda siap merekam"
+  readyStepOpen: "Buka Mimik"
+  readyStepStart: "Klik Mulai merekam"
+  readyStepClick: "Kerjakan tugas Anda"
+  readyStepGuide: "Dapatkan panduan langkah demi langkah"
+  pinHere: "Sematkan di sini"
+  pinCardTitle: "Sematkan Mimik agar mudah diakses"
+  pinCardMessage: "Klik ikon puzzle di samping bilah alamat, lalu sematkan Mimik ke toolbar."
+  pinMenuTitle: "Ekstensi"
+  trayTitle: "Mimik ada di tray Anda"
+  trayMessage: "Mulai merekam dari ikon Mimik di dekat jam, atau tekan $1 dari aplikasi mana pun."
+  menuBarTitle: "Mimik ada di bilah menu Anda"
+  menuBarMessage: "Mulai merekam dari ikon Mimik di bagian atas layar, atau tekan $1 dari aplikasi mana pun."
+  starCardTitle: "Gratis & MIT, selamanya"
+  starCardMessage: "Tanpa akun, tanpa fitur berbayar. Bintang di GitHub membantu orang lain menemukan Mimik."
+  demoApp: "Admin Acme"
+  demoTitle: "Undang rekan kerja"
+  demoField: "Email"
+  demoButton: "Kirim undangan"
+  demoStepType: "Ketik \"ana@acme.com\" di Email"
+  demoStepClick: "Klik \"Kirim undangan\""
+  demoPlusStep: "+1 langkah"
+  demoGuideMeta: "2 langkah · baru saja"
+
+steps:
+  capture: 'Lihat "$1"'
+  captureScreen: "Lihat layar"
+  pressKey: 'Tekan $1 di "$2"'
+  toggleCheckbox: 'Ubah centang "$1"'
+  select: 'Pilih "$1"'
+  enter: 'Masukkan "$1"'
+  toggleSwitch: 'Ubah sakelar "$1"'
+  clickLink: 'Klik tautan "$1"'
+  click: 'Klik "$1"'
+  clickHere: "Klik di sini"
+  rightClick: 'Klik kanan "$1"'
+  rightClickHere: "Klik kanan di sini"
+  typeIntoField: 'Ketik di kolom $1 "$2"'
+  typeInto: 'Ketik di "$1"'
+  type: 'Ketik "$1"'
+  typeSecret: "Ketik kata sandi"
+  copyFrom: 'Salin dari "$1"'
+  pasteInto: 'Tempel ke "$1"'
+  cutFrom: 'Potong dari "$1"'
+  drag: 'Seret "$1"'
+  typeValueInto: 'Ketik "$1" di $2'
+  clearField: "Kosongkan $1"
+  textField: "kolom teks"
+  navigate: Buka halaman
+  defaultAction: "$1 $2"
+
+export:
+  guideLabel: "PANDUAN"
+  endLabel: "PANDUAN SELESAI"
+  stepsRange: "Langkah $1–$2 dari $3"
+  stepOf: "Langkah $1 dari $2"
+  madeWith: "Dibuat dengan Mimik"
+  created: Dibuat
+  source: Sumber
+  step: Langkah
+  steps: Langkah
+  stepLabel: "Langkah $1"
+  stepsCount: "$1 langkah"
+  createdLabel: "Dibuat $1"
+  sourceLabel: "Sumber: $1"
+
+voice:
+  turnOn: Nyalakan narasi suara
+  turnOff: Matikan narasi suara
+  needsApiKey: "Narasi memerlukan kunci API"
+  pausedWithCapture: Narasi dijeda bersama rekaman
+  micStarting: Menyalakan mikrofon…
+  micHearing: Mendengar Anda
+  micQuiet: Tidak ada suara
+  nextRecording: Narasi suara aktif dan dimulai pada rekaman berikutnya.
+  orderHint: Ucapkan yang akan Anda lakukan, lalu lakukan. Ucapan Anda ditempelkan ke tindakan berikutnya.
+  transcribing: Mentranskripsi narasi Anda…
+  transcribingHint: "Deskripsi langkah diperbarui setelah selesai."
+  narrated: "Narasi ditambahkan ke $1 langkah."
+  narratedPlural: "Narasi ditambahkan ke $1 langkah."
+  narratedNone: "Narasi Anda tidak cocok dengan langkah mana pun."
+  narratedUnscored: "Server Anda tidak mengirim skor keyakinan, jadi narasi Anda tidak dipakai."
+  guideSafe: "Panduan dan screenshot Anda tidak terpengaruh."
+  openSettings: Buka pengaturan
+  errorPermissionDenied: "Akses mikrofon diblokir."
+  errorNoDevice: "Mikrofon tidak ditemukan."
+  errorNoAudio: "Mikrofon tidak menangkap suara."
+  errorMissingApiKey: "Narasi memerlukan kunci API transkripsi."
+  errorServerNotReady: "Narasi memerlukan alamat server yang memakai protokol OpenAI."
+  errorStreamEnded: "Mikrofon terputus di tengah jalan."
+  errorNotRecording: "Narasi tidak sedang berjalan."
+  errorAlreadyRecording: "Narasi sudah berjalan."
+  errorUnsupported: Browser ini tidak bisa merekam narasi suara.
+  errorUnknown: "Narasi berhenti tiba-tiba."
+
+micPermission:
+  title: Izinkan akses mikrofon
+  checkingMessage: "Memeriksa akses mikrofon…"
+  promptingMessage: "Pilih Izinkan di permintaan browser. Tab ini menutup sendiri."
+  grantedTitle: Mikrofon siap
+  grantedMessage: "Mengembalikan Anda ke halaman sebelumnya."
+  deniedTitle: Akses mikrofon diblokir
+  deniedMessage: "Klik ikon di kiri bilah alamat, ubah Mikrofon menjadi Izinkan, lalu coba lagi."
+  retry: Coba lagi
+  privacy: "Audio dikirim ke penyedia transkripsi Anda. Mimik tidak pernah menyimpannya."
+
+aiStatus:
+  rejected: "$1 menolak kunci API Anda."
+  noCredits: "Akun $1 Anda tidak punya kredit."
+  rateLimited: "$1 sedang membatasi permintaan Mimik."
+  modelInvalid: "$1 tidak menyediakan model itu untuk akun Anda."
+  quota: "Permintaan itu terlalu besar untuk model ini."
+  network: "Mimik tidak bisa menghubungi $1."
+  unknown: "$1 menolak permintaan ini."
+  actionCheckKey: "Periksa kunci Anda di Pengaturan."
+  actionAddCredits: "Tambah kredit, lalu periksa kuncinya lagi."
+  actionWait: "Tunggu sebentar sebelum merekam lagi."
+  actionPickModel: "Pilih model lain di Pengaturan."
+  actionConnection: "Periksa koneksi Anda."
+
+stepSource:
+  ai: "AI"
+  voice: "Suara"
+  basic: "Dasar"
+  edited: "Diedit"
+  hint: "Asal deskripsi ini"
+
+import:
+  title: "Impor panduan"
+  dialogDescription: "Periksa file panduan sebelum menambahkannya ke pustaka"
+  button: "Impor"
+  dropHere: "Jatuhkan file .mimik untuk mengimpor"
+  reading: "Membaca file"
+  confirm: "Tambahkan ke pustaka"
+  cancel: "Batal"
+  guideMeHint: "Direkam di $1. Pandu Saya hanya berjalan di situs itu."
+  noteRedacted: "Area yang diburamkan sudah dihapus oleh pembuatnya dan tidak bisa dipulihkan."
+  noteInputs: "Teks yang diketik di kolom tidak disertakan."
+  noteUrls: "Tautan dipersingkat menjadi alamat halaman."
+  noteUrlsOrigin: "Tautan dipersingkat menjadi alamat situs."
+  errorUnreadable: "File ini tidak bisa dibuka. Mungkin rusak atau tidak lengkap."
+  errorNotABundle: "Ini bukan file Mimik. Pilih file yang diekspor dari Mimik."
+  errorVersion: "File ini dibuat dengan Mimik versi lebih baru. Perbarui Mimik, lalu coba lagi."
+  errorEmpty: "File ini tidak berisi langkah."
+  errorFailed: "Panduan tidak bisa disimpan ke pustaka Anda. Coba impor lagi."
+transcript:
+  title: Transkrip
+  empty: Tidak ada narasi di rekaman ini.
+  loadError: Transkrip tidak bisa dimuat. Coba lagi.
+  filterAll: "Semua ($1)"
+  filterUnused: "Tidak dipakai ($1)"
+  privacyNote: "Hanya disimpan di perangkat ini. Tidak pernah disertakan dalam panduan yang diekspor, dan terhapus bersama panduannya."
+  usedInStep: "Langkah $1"
+  readOnlyHint: Nyalakan Edit di bilah atas untuk menambahkan baris ini ke langkah.
+  notUsed: Tidak dipakai
+  filteredOut: Disaring
+  addToStep: "Tambahkan ke langkah $1"
+  copyAll: Salin semua
+  download: Unduh
+  delete: Hapus transkrip
+  confirmDelete: "Hapus transkrip ini? Tindakan ini tidak bisa dibatalkan."
+
+stepKind:
+  view: "Lihat"
+  click: "Klik"
+  type: "Ketik"
+  key: "Tombol"
+  navigate: "Halaman"
+  note: "Catatan"
+outline:
+  title: Daftar isi
+  untitledStep: Langkah tanpa judul
+  moreSelected: "+$1"
+  instructions: Tekan Spasi untuk mengambil langkah. Gunakan tombol panah untuk memindahkannya, Spasi untuk meletakkannya, atau Escape untuk membatalkan.
+  pickedUp: "$1 diambil"
+  movedOver: "$1 dipindahkan ke atas $2"
+  droppedOver: "$1 diletakkan di atas $2"
+  dropped: "$1 diletakkan"
+  cancelled: "Pemindahan $1 dibatalkan"
+  selected: Dipilih
