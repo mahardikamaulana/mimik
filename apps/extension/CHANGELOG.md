@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.0.4](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.3...v1.9.0.4) (2026-12-29)
+
+### Bug Fixes
+
+* The border, sign and pointer an assistant shows while it works in a tab no longer appear in screenshots
+
 ## [1.9.0.3](https://github.com/mahardikamaulana/mimik/compare/v1.9.0.2...v1.9.0.3) (2026-12-29)
 
 ### Features
