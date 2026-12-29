@@ -237,4 +237,18 @@ describe('holding back the press on a control', () => {
 
     expect(seen).toEqual(['pointerdown', 'mousedown', 'pointerdown', 'mousedown']);
   });
+
+  it('hides a held press from a page that listens on the window, until it is replayed', async () => {
+    const button = place('<button>Save</button>').querySelector('button')!;
+    const seen: string[] = [];
+    const listen = (event: Event) => seen.push(event.type);
+    window.addEventListener('pointerdown', listen, true);
+    userClick(button);
+    expect(seen).toEqual([]);
+    await vi.waitFor(() => {
+      for (const go of release) go();
+      expect(seen).toEqual(['pointerdown']);
+    });
+    window.removeEventListener('pointerdown', listen, true);
+  });
 });

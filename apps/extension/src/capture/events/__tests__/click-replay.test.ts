@@ -119,6 +119,34 @@ describe('click interception', () => {
     expect(seen).toBe(1);
   });
 
+  it('finishes a typing step before it records the click that ends it', async () => {
+    const input = place('input') as HTMLInputElement;
+    const button = place('button');
+    input.focus();
+    input.value = 'Lathe 01';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    let finishedBeforePageReacted = false;
+    button.addEventListener('click', () => {
+      finishedBeforePageReacted = vi.mocked(sendMessage).mock.calls.some(([type]) => type === 'finalizeInputStep');
+    });
+
+    userClick(button);
+    for (let turn = 0; turn < 12; turn++) {
+      await settle();
+      for (const d of pending) d.resolve();
+    }
+
+    const order = vi
+      .mocked(sendMessage)
+      .mock.calls.map(([type]) => type)
+      .filter((type) => type !== 'updateInputStep');
+    expect(order.slice(0, 3)).toEqual(['captureStep', 'finalizeInputStep', 'captureStep']);
+    expect(order.filter((type) => type === 'finalizeInputStep')).toHaveLength(1);
+    expect(finishedBeforePageReacted).toBe(true);
+    const clicks = vi.mocked(sendMessage).mock.calls.filter(([type]) => type === 'captureStep');
+    expect(clicks[1]?.[1]).toMatchObject({ action: 'click', screenUnchanged: true });
+  });
+
   it('does not record its own replay as a second step', async () => {
     const button = place('button');
 

@@ -28,11 +28,16 @@ interface Shot {
   src: string;
 }
 
-async function takeScreenshot(stepId: string, meta: ElementMeta, tabId?: number): Promise<Shot> {
+async function takeScreenshot(
+  stepId: string,
+  meta: ElementMeta,
+  tabId?: number,
+  screenUnchanged = false,
+): Promise<Shot> {
   try {
     cardFeed.setBusy(true);
     cardFeed.setProgress(90, 250);
-    const { screenshot, src } = await photographElement(stepId, meta, tabId);
+    const { screenshot, src } = await photographElement(stepId, meta, tabId, screenUnchanged);
     cardFeed.setPrint({ src, aim: aimFor(meta, screenshot) });
     await saveScreenshot(screenshot);
     return { id: screenshot.id, src };
@@ -65,7 +70,7 @@ export async function handleCaptureStep(
 
   const stepUrl = tabUrl || snap.context.currentUrl;
   const stepId = crypto.randomUUID();
-  const shot = await takeScreenshot(stepId, data.elementMeta, tabId);
+  const shot = await takeScreenshot(stepId, data.elementMeta, tabId, data.screenUnchanged);
   const domContext = data.domContext;
 
   try {

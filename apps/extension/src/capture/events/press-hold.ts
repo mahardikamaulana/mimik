@@ -89,7 +89,7 @@ export class PressHold {
       target: eventTarget(e) ?? (e.target as EventTarget),
       init: initOf(e as PointerEvent),
     });
-    e.stopPropagation();
+    e.stopImmediatePropagation();
   }
 
   private onPointerDown(e: Event) {

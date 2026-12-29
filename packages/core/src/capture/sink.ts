@@ -15,6 +15,7 @@ export interface CaptureStepData {
   elementMeta: ElementMeta;
   domContext?: DOMContext;
   image?: CaptureImage;
+  screenUnchanged?: boolean;
 }
 
 export type CaptureStepResponse = { stepId: string } | { ignored: true } | { error: string };

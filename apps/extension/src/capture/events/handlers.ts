@@ -85,7 +85,6 @@ class CaptureController {
     private sink: CaptureSink,
   ) {
     this.listeners = [
-      ...this.press.listeners,
       ['click', this.onClick.bind(this), ACTIVE_CAPTURE],
       ['auxclick', this.onAuxClick.bind(this), ACTIVE_CAPTURE],
       ['keydown', this.onKeydown.bind(this), ACTIVE_CAPTURE],
@@ -111,6 +110,7 @@ class CaptureController {
         })
         .catch(() => {});
     }
+    this.listeners.push(...this.press.listeners);
     localStorage
       .get(['recordKeys', 'recordTyping'])
       .then(({ recordKeys, recordTyping }) => {
@@ -124,7 +124,7 @@ class CaptureController {
     }
   }
 
-  private capture(action: StepAction, target: HTMLElement, point?: { x: number; y: number }) {
+  private capture(action: StepAction, target: HTMLElement, point?: { x: number; y: number }, screenUnchanged = false) {
     const atEvent = freezeRect(target);
     return async () => {
       const placement = locateFrame();
@@ -134,6 +134,7 @@ class CaptureController {
         action,
         elementMeta: placeInTab(point ? { ...elementMeta, clickPoint: point } : elementMeta, await placement),
         domContext: extractDOMContext(target, action),
+        ...(screenUnchanged ? { screenUnchanged } : {}),
       });
     };
   }
@@ -192,15 +193,16 @@ class CaptureController {
     return session;
   }
 
-  private closeTyping() {
+  private closeTyping(): boolean {
     const session = this.typing;
-    if (!session || session.closing) return;
+    if (!session || session.closing) return false;
     session.closing = true;
     session.settle();
     this.enqueue(async () => {
       if (this.typing === session) this.typing = null;
       await session.finalize();
     });
+    return true;
   }
 
   private hoverTarget(raw: EventTarget | null): HTMLElement | null {
@@ -250,18 +252,18 @@ class CaptureController {
       if (this.typing?.target !== target || this.typing.closing) this.openTyping(target, freezeRect(target));
       return false;
     }
+    const endedTyping = this.closeTyping();
+    const task = this.capture('click', target, { x: me.clientX, y: me.clientY }, endedTyping);
 
     if (isNavigatingClick(target)) {
       me.preventDefault();
       me.stopImmediatePropagation();
       const href = (target.closest('a[href]') as HTMLAnchorElement | null)?.href;
-      this.enqueue(this.capture('click', target, { x: me.clientX, y: me.clientY }), () => {
+      this.enqueue(task, () => {
         if (href) window.location.href = href;
       });
       return false;
     }
-
-    const task = this.capture('click', target, { x: me.clientX, y: me.clientY });
 
     if (!shouldInterceptClick(target, me)) {
       this.enqueue(task);
