@@ -70,6 +70,14 @@ describe('exportGuideAsMarkdown', () => {
     expect(md).toContain('export.createdLabel[');
   });
 
+  it('puts the expected result after the screenshot, only where there is one', async () => {
+    const steps = [makeStep({ expectedResult: 'The form opens' }), makeStep({ id: 'step-2', index: 1 })];
+    const md = await exportGuideAsMarkdown(makeGuide(), steps, new Map([['step-1', makeScreenshot('step-1')]]));
+
+    expect(md.match(/guide\.expectedResultText/g)).toHaveLength(1);
+    expect(md.indexOf('guide.expectedResultText[The form opens]')).toBeGreaterThan(md.indexOf('!['));
+  });
+
   it('includes step descriptions with padded step numbers', async () => {
     const guide = makeGuide();
     const steps = [

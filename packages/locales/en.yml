@@ -252,6 +252,7 @@ settings:
   machineTranslated: "This language was translated with AI, so some wording may be off. Spotted a mistake? Open a pull request on GitHub."
   fixTranslation: "Fix a translation"
   languageBeta: "Beta"
+  languageBrowser: "Same as the browser"
   aboutSection: "About"
   appearance: "Appearance"
   appearanceHint: "Light, dark, or the same as your system."
@@ -376,6 +377,9 @@ guide:
   pageOf: "$1 / $2"
   onDomain: "Guide on $1"
   newGuide: "New guide"
+  expectedResult: Expected result
+  expectedResultText: "Expected result: $1"
+  expectedResultPlaceholder: What do you see after this step?
 
 sort:
   recentFirst: Recent first

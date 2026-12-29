@@ -1,3 +1,4 @@
+import { writeExpectedResults } from '@mimik/core/capture/ai/expected-results';
 import { finishGuide } from '@mimik/core/capture/ai/finish-guide';
 import { mergeRecording } from '@mimik/core/capture/ai/merge-recording';
 import { CaptureState } from '@mimik/core/capture/machine';
@@ -49,6 +50,7 @@ async function appTitle(guideId: string): Promise<string> {
 
 window.mimik.onRequest('mimik:capture:finishGuide', async (payload) => {
   await finishGuide(payload, { fallbackTitle: appTitle, settleNarration: () => narration.settle() });
+  void writeExpectedResults(await getStepsForGuide(payload));
   return true;
 });
 

@@ -473,6 +473,30 @@ describe('exportGuideAsVideo layers', () => {
     expect(written.some((t) => t.includes('Click the button labelled'))).toBe(true);
   });
 
+  it('captions the expected result and holds the step long enough to read it', async () => {
+    const plain = [makeStep(0)];
+    const steps = [makeStep(0, { expectedResult: 'The order is confirmed. '.repeat(10) })];
+    const run = async (shown: Step[], stepDescriptions: boolean) => {
+      rec.calls = [];
+      const { chapters } = await exportGuideAsVideo(
+        guide,
+        shown,
+        shotsFor(shown),
+        opts({ cover: false, stepDescriptions }),
+      );
+      const written = rec.calls.filter((c) => c.m === 'fillText').map((c) => String(c.a[0]));
+      return { end: chapters[0]!.end, shown: written.some((t) => t.includes('The order is confirmed')) };
+    };
+    const base = await run(plain, true);
+    const captioned = await run(steps, true);
+    const silent = await run(steps, false);
+
+    expect(base.shown).toBe(false);
+    expect(captioned.shown).toBe(true);
+    expect(captioned.end).toBeGreaterThan(base.end);
+    expect(silent).toEqual(base);
+  });
+
   it('starts each caption with its step number when the option is on, skipping blocks', async () => {
     const steps = [makeStep(0), makeStep(1, { blockType: 'heading', description: 'Part two' }), makeStep(2)];
     await exportGuideAsVideo(guide, steps, shotsFor(steps), opts({ cover: false, stepNumbers: true }));

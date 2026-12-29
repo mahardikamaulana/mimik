@@ -25,6 +25,7 @@ import {
 } from '@/core/export/video-support';
 import { COVER_SEGMENT, stepNarration } from '@/core/export/voiceover/script';
 import { actionSteps, calloutAccent, isBlock, stepNumbers } from '@/core/guides/blocks';
+import { expectedResultLine } from '@/core/guides/expected-result-line';
 import type { BlockType, Guide, Screenshot, Step } from '@/core/guides/types';
 import { logger } from '@/core/logger';
 import type { Rect } from '@/core/rect';
@@ -324,9 +325,11 @@ interface TooltipBox {
   height: number;
 }
 
-function measureTooltip(ctx: Ctx, text: string): TooltipBox | null {
+function measureTooltip(ctx: Ctx, description: string, expected: string): TooltipBox | null {
   ctx.font = `500 ${TOOLTIP_FONT_SIZE}px Poppins, sans-serif`;
-  const lines = wrapLines(text, FRAME_WIDTH * TOOLTIP_MAX_WIDTH_RATIO, (line) => ctx.measureText(line).width);
+  const lines = [description, expected].flatMap((text) =>
+    wrapLines(text, FRAME_WIDTH * TOOLTIP_MAX_WIDTH_RATIO, (line) => ctx.measureText(line).width),
+  );
   if (lines.length === 0) return null;
 
   const textWidth = Math.max(...lines.map((line) => ctx.measureText(line).width));
@@ -374,6 +377,7 @@ interface ScreenshotLayer {
   ring: { color: string; dashed: boolean } | null;
   from: Point;
   description: string;
+  expected: string;
 }
 
 interface BlockLayer {
@@ -473,6 +477,7 @@ async function loadScreenshotLayer(step: Step, screenshot: Screenshot, from: Poi
     ring: target ? { color: target.color, dashed: target.border === 'dashed' } : null,
     from: { x: from.x * bitmap.width, y: from.y * bitmap.height },
     description: step.description,
+    expected: expectedResultLine(step) ?? '',
   };
 }
 
@@ -595,7 +600,7 @@ function drawStepFrame(ctx: Ctx, layer: StepLayer, frame: number, span: number, 
   }
 
   const { fit } = layer;
-  const box = layer.description ? measureTooltip(ctx, layer.description) : null;
+  const box = measureTooltip(ctx, layer.description, layer.expected);
   const framed =
     box && layer.target
       ? reserveTooltip(layer.target, tooltipBand(box), layer.bitmap, fit.height, device.width, device.height)
@@ -791,7 +796,7 @@ export async function composeGuideFrames(
 ): Promise<void> {
   const frames = steps.filter((step) => isBlock(step) || screenshots.has(step.id));
   const overlap = overlapFrames(fps);
-  const timeline = options.timeline ?? silentTimeline(frames);
+  const timeline = options.timeline ?? silentTimeline(frames, options.stepDescriptions);
   const spans = stepSpans(timeline, frames.length, fps);
   const starts = stepStarts(spans, fps);
   const stepTotal = spannedFrames(spans, fps);
@@ -821,7 +826,10 @@ export async function composeGuideFrames(
     const layer = isBlock(step)
       ? await loadBlockLayer(step, backdropFor(index))
       : await loadScreenshotLayer(step, screenshots.get(step.id) as Screenshot, cursorOriginFor(index, targetAt));
-    if (layer.kind === 'screenshot' && !options.stepDescriptions) layer.description = '';
+    if (layer.kind === 'screenshot' && !options.stepDescriptions) {
+      layer.description = '';
+      layer.expected = '';
+    }
     const number = options.stepNumbers ? numbers.get(step.id) : undefined;
     if (layer.kind === 'screenshot' && number) {
       layer.description = layer.description ? `${number}. ${layer.description}` : String(number);
@@ -1041,7 +1049,7 @@ export async function exportGuideAsVideo(
   const voice = narration.voice;
   const container = voice?.container ?? containers[0];
   const mp4 = container === 'mp4';
-  const timeline = voice?.timeline ?? silentTimeline(frames);
+  const timeline = voice?.timeline ?? silentTimeline(frames, options.stepDescriptions);
 
   const canvas = document.createElement('canvas');
   canvas.width = spec.width;

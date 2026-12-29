@@ -2,7 +2,8 @@ import { extractDomain } from '@mimik/core/guides/domain';
 import { FaviconImg, ScreenshotView } from '@mimik/ui';
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { browser, i18n } from '#imports';
+import { browser } from '#imports';
+import { i18n } from '@/core/env';
 import { stepRequiresManual } from '@/core/guideme/manual';
 import type { GuideMeRepair, GuideMeSession } from '@/core/guideme/session';
 import { BLOCKED_KEY, REPAIR_KEY, SESSION_KEY } from '@/core/guideme/session';
@@ -132,6 +133,11 @@ export function GuideMeView({ guideId, onExit, onComplete }: GuideMeViewProps) {
             <p className="text-[15px] font-semibold text-foreground leading-snug">
               {viewedStep?.description || i18n.t('guideme.noDescription')}
             </p>
+            {viewedStep?.expectedResult && (
+              <p className="mt-1.5 text-[12px] leading-snug whitespace-pre-wrap text-foreground">
+                {i18n.t('guide.expectedResultText', [viewedStep.expectedResult])}
+              </p>
+            )}
             {viewedStep?.url && (
               <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-1.5">
                 <FaviconImg domain={extractDomain(viewedStep.url)} size={14} className="rounded-full" />

@@ -38,6 +38,8 @@ vi.mock('@/core/env', async (importOriginal) => ({
   localStorage: { get: localStorageGetMock },
 }));
 
+vi.mock('@/core/capture/ai/expected-results', () => ({ writeExpectedResults: vi.fn() }));
+
 vi.mock('../voice', () => ({ whenNarrationSettled: whenNarrationSettledMock }));
 
 import { generateGuideMetaOnStop } from '../guide-meta';

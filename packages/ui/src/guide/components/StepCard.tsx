@@ -12,6 +12,7 @@ import { ConfirmDialog } from '../../common/components/ConfirmDialog';
 import { Toast } from '../../common/components/Toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip';
 import { DuplicateMenu } from './DuplicateMenu';
+import { ExpectedResultField } from './ExpectedResultField';
 import { ImagePlaceholder } from './ImagePlaceholder';
 import { ScreenshotView } from './ScreenshotView';
 import { StepSourceBadge } from './StepSourceBadge';
@@ -169,6 +170,7 @@ export function StepCard({
             <span className="shrink-0 text-[11px] font-semibold text-violet-dark">{i18n.t('editor.newStep')}</span>
           )}
         </div>
+        <ExpectedResultField step={step} readOnly={readOnly} onChanged={onChanged} />
         {step.replayUnconfirmed && (
           <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-snug text-muted-foreground">
             <TriangleAlert size={12} className="shrink-0" aria-hidden />

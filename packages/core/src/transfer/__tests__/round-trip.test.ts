@@ -180,6 +180,17 @@ describe('bundle round trip', () => {
     expect(importedSteps[0]!.url).toBe('https://app.example.com/settings');
   });
 
+  it('carries expected results without the typed secret, and reads files that have none', async () => {
+    const withResult = steps.map((step) =>
+      step.id === 'step-3' ? { ...step, expectedResult: 'The field shows hunter2 as dots' } : step,
+    );
+    const file = await exportGuideAsBundle(guide, withResult, screenshots);
+    const { steps: importedSteps } = (await getGuide(await importGuide(await readBundle(file))))!;
+
+    expect(importedSteps[2]!.expectedResult).toBe('The field shows … as dots');
+    expect(importedSteps[0]!.expectedResult).toBeUndefined();
+  });
+
   it('attaches each screenshot to the right step and leaves the blockless step bare', async () => {
     const { steps: importedSteps, screenshots: importedShots } = await roundTrip();
 

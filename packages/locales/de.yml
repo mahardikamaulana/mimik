@@ -238,6 +238,7 @@ settings:
   machineTranslated: "Diese Sprache wurde mit KI übersetzt, daher kann manches holprig klingen. Fehler entdeckt? Öffne einen Pull Request auf GitHub."
   fixTranslation: "Übersetzung korrigieren"
   languageBeta: "Beta"
+  languageBrowser: "Wie im Browser"
   aboutSection: "Über Mimik"
   appearance: "Darstellung"
   appearanceHint: "Hell, dunkel oder wie dein System."
@@ -376,6 +377,9 @@ guide:
   writingDescription: "Beschreibung wird geschrieben…"
   onDomain: "Anleitung auf $1"
   newGuide: Neue Anleitung
+  expectedResult: Erwartetes Ergebnis
+  expectedResultText: "Erwartetes Ergebnis: $1"
+  expectedResultPlaceholder: Was ist nach diesem Schritt zu sehen?
 
 sort:
   recentFirst: Neueste zuerst

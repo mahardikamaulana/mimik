@@ -256,6 +256,7 @@ settings:
   machineTranslated: "この言語はAIで翻訳されているため、不自然な表現があるかもしれません。誤りを見つけたら、GitHubでプルリクエストを送ってください。"
   fixTranslation: "翻訳を修正"
   languageBeta: "ベータ"
+  languageBrowser: "ブラウザと同じ"
   aboutSection: "Mimikについて"
   appearance: "外観"
   appearanceHint: "ライト、ダーク、またはシステムと同じ設定にします。"
@@ -376,6 +377,9 @@ guide:
   pageOf: "$1 / $2"
   onDomain: "$1のガイド"
   newGuide: "新しいガイド"
+  expectedResult: "期待される結果"
+  expectedResultText: "期待される結果：$1"
+  expectedResultPlaceholder: "このステップの後に何が表示されますか？"
 
 sort:
   recentFirst: "新しい順"

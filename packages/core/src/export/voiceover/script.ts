@@ -1,3 +1,4 @@
+import { expectedResultLine } from '@/core/guides/expected-result-line';
 import type { Guide, Step } from '@/core/guides/types';
 
 export const COVER_SEGMENT = -1;
@@ -32,7 +33,10 @@ export function narrationText(value: string | undefined): string {
 }
 
 export function stepNarration(step: Step): string {
-  return narrationText(step.description);
+  const action = narrationText(step.description);
+  const expected = expectedResultLine(step);
+  if (!expected) return action;
+  return narrationText([action && !ENDS_SENTENCE.test(action) ? `${action}.` : action, expected].join(' '));
 }
 
 export function voiceoverScript(guide: Guide, frames: Step[], cover: boolean): VoiceoverSegment[] {

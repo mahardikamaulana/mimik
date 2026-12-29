@@ -36,6 +36,19 @@ export const GUIDE_META_JSON_SUFFIX = `
 
 Reply with nothing but a JSON object shaped {"title": string, "description": string}. No code fence, no commentary.`;
 
+export const EXPECTED_RESULTS_PROMPT = `The steps above come from a recorded workflow, in order. Each one shows where it happened, a page URL or an application and its window, and what the user did.
+
+For each step number under "Write for steps", write its expected result: one short sentence saying what the reader sees once that step is done, so they can tell it worked.
+
+The only evidence is the step itself and the steps after it: a different page or window, a control that is used next, a value that was typed or chosen.
+
+Rules:
+- State only what that evidence shows. Never guess at messages, saved records or calculations. When the evidence shows nothing, use null.
+- Describe what is visible, not the action again and not what to do next.
+- Copy button labels, field names, page names and values exactly as they appear in the steps. Never translate them.
+
+Reply with nothing but a JSON object shaped {"results": [{"step": number, "result": string or null}]}. No code fence, no commentary.`;
+
 export const REWRITE_PROMPT = `You are editing one span of text inside a browser workflow guide. The text describes a step a reader must perform, or summarises what the workflow accomplishes.
 
 Selected text:

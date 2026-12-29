@@ -32,9 +32,9 @@ export function matchGuides(
     let place: GuideMatch['step'];
     let text: GuideMatch['step'];
     for (const step of stepsByGuide?.get(guide.id) ?? []) {
-      const matchAt = step.description.toLowerCase().indexOf(needle);
-      if (matchAt >= 0) {
-        text = { id: step.id, text: excerpt(step.description, matchAt) };
+      const found = [step.description, step.expectedResult].find((part) => part?.toLowerCase().includes(needle));
+      if (found) {
+        text = { id: step.id, text: excerpt(found, found.toLowerCase().indexOf(needle)) };
         break;
       }
       if (place) continue;

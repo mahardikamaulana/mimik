@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 const order: string[] = [];
 
 vi.mock('@/core/guides/service', () => ({
+  getStepsForGuide: vi.fn(async () => []),
   createSnapshot: vi.fn(async () => order.push('snapshot')),
   mergeGuideInto: vi.fn(async () => order.push('merge')),
 }));

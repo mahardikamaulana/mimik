@@ -22,6 +22,7 @@ import {
   stepContext,
 } from '@/core/export/utils';
 import { actionSteps, calloutAccent, isBlock, stepNumbers, tint } from '@/core/guides/blocks';
+import { expectedResultLine } from '@/core/guides/expected-result-line';
 import type { Guide, Screenshot, Step } from '@/core/guides/types';
 import { logger } from '@/core/logger';
 import { hexToRgb } from '@/core/screenshot/color';
@@ -50,6 +51,8 @@ const HEAD_LOGO_H = 5;
 const COVER_RULE_GAP = 8;
 const TITLE_LINE_H = 11;
 const TEXT_LINE_H = 5;
+const EXPECTED_SIZE = 10;
+const EXPECTED_BASELINE = 6;
 const LEAD_SIZE = (LEAD_FONT_PX * 72) / 96;
 const LEAD_LINE_H = pxToMm(LEAD_FONT_PX * LEAD_LINE_RATIO);
 const LEAD_BASELINE = 4;
@@ -315,11 +318,17 @@ export async function exportGuideAsPDF(
     doc.setFont('helvetica', 'bold');
     const descLines = splitFor(doc, step.description, TEXT_COL, 11, true);
 
+    const expected = expectedResultLine(step);
+    doc.setFontSize(EXPECTED_SIZE);
+    doc.setFont('helvetica', 'normal');
+    const expectedLines = expected ? splitFor(doc, expected, TEXT_COL, EXPECTED_SIZE, false) : [];
+    const expectedH = expected ? EXPECTED_BASELINE + (expectedLines.length - 1) * TEXT_LINE_H : 0;
+
     const screenshot = opts.screenshots ? screenshots.get(step.id) : undefined;
     let imgDataUrl: string | null = null;
     let frame = { width: imgWidth, height: 0 };
     let img = { width: 0, height: 0, x: 0, y: 0 };
-    const textOverhead = 6 + descLines.length * TEXT_LINE_H + 4;
+    const textOverhead = 6 + descLines.length * TEXT_LINE_H + 4 + expectedH;
     if (screenshot) {
       try {
         const rendered = await renderScreenshot(screenshot, { format: 'image/jpeg', quality: JPEG_QUALITY });
@@ -387,7 +396,10 @@ export async function exportGuideAsPDF(
       doc.text(doc.splitTextToSize(altText, frame.width), TEXT_X, iy + 4, { renderingMode: 'invisible' });
       iy += frame.height;
     }
-    sy = iy + STEP_GAP;
+    if (expected) {
+      writeLines(doc, expectedLines, TEXT_X, iy + EXPECTED_BASELINE, EXPECTED_SIZE, false, INK, TEXT_LINE_H);
+    }
+    sy = iy + expectedH + STEP_GAP;
   }
   const totalPages = doc.getNumberOfPages();
   const attribution = brand.attribution ? i18n.t('export.madeWith') : '';

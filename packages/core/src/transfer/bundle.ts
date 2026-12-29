@@ -60,6 +60,7 @@ function bundleStep(step: Step, options: BundleOptions, secrets: readonly string
   if (options.stripInputValues) {
     delete travelling.inputValue;
     travelling.description = scrubValues(travelling.description, secrets);
+    if (travelling.expectedResult) travelling.expectedResult = scrubValues(travelling.expectedResult, secrets);
   }
 
   if (travelling.elementMeta) {
@@ -138,7 +139,11 @@ export async function exportGuideAsBundle(
     title: manifest.guide.title,
     ...(guide.description ? { description: scrub(guide.description) } : {}),
   };
-  const readmeSteps = steps.map((step) => ({ ...step, description: scrub(step.description) }));
+  const readmeSteps = steps.map((step) => ({
+    ...step,
+    description: scrub(step.description),
+    ...(step.expectedResult ? { expectedResult: scrub(step.expectedResult) } : {}),
+  }));
   files[README_PATH] = strToU8(await exportGuideAsMarkdown(readmeGuide, readmeSteps, screenshots));
 
   const zipped = zipSync(files);

@@ -2,6 +2,12 @@ import { z } from 'zod';
 
 const guideId = z.string().describe('Guide id, from list_guides');
 const stepId = z.string().describe('Step id, from get_guide');
+const expectedResult = z
+  .string()
+  .trim()
+  .describe(
+    'What the reader sees once the step is done, in the language of the guide, so they can tell it worked. Only what you saw happen.',
+  );
 const tabId = z
   .number()
   .int()
@@ -80,6 +86,7 @@ export const MCP_TOOLS = {
     access: 'write',
     input: z.object({
       description: z.string().trim().min(1).optional().describe('The text of the step, in the language of the guide'),
+      expectedResult: expectedResult.optional(),
       marks: z
         .array(mark)
         .max(6)
@@ -108,9 +115,14 @@ export const MCP_TOOLS = {
     }),
   },
   update_step: {
-    description: "Replace a step's text.",
+    description: "Change a step's text, its expected result, or both. Fields left out stay as they are.",
     access: 'write',
-    input: z.object({ guideId, stepId, description: z.string().trim().min(1) }),
+    input: z.object({
+      guideId,
+      stepId,
+      description: z.string().trim().min(1).optional(),
+      expectedResult: expectedResult.optional(),
+    }),
   },
   add_block: {
     description: 'Add a heading or a callout note between steps.',

@@ -252,6 +252,7 @@ settings:
   machineTranslated: "Este idioma foi traduzido com IA, então alguns textos podem soar estranhos. Encontrou um erro? Abra um pull request no GitHub."
   fixTranslation: "Corrigir uma tradução"
   languageBeta: "Beta"
+  languageBrowser: "Igual ao navegador"
   aboutSection: "Sobre"
   appearance: "Aparência"
   appearanceHint: "Claro, escuro ou igual ao seu sistema."
@@ -376,6 +377,9 @@ guide:
   pageOf: "$1 / $2"
   onDomain: "Guia em $1"
   newGuide: Novo guia
+  expectedResult: Resultado esperado
+  expectedResultText: "Resultado esperado: $1"
+  expectedResultPlaceholder: "O que aparece depois deste passo?"
 
 sort:
   recentFirst: Mais recentes

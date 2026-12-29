@@ -5,6 +5,7 @@ import type { ScreenshotBounds } from './types';
 interface DiffStep {
   id: string;
   description: string;
+  expectedResult?: string;
   url?: string;
   screenshotId?: string;
 }
@@ -95,7 +96,7 @@ export function diffSnapshots(from: SnapshotLike, to: SnapshotLike): SnapshotDif
     const before = fromSteps.get(step.id);
     if (!before) continue;
 
-    if (before.description !== step.description) edited++;
+    if (before.description !== step.description || before.expectedResult !== step.expectedResult) edited++;
     if (before.url !== step.url) urls++;
     if (before.screenshotId !== step.screenshotId) {
       replaced++;

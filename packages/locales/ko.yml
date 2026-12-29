@@ -256,6 +256,7 @@ settings:
   machineTranslated: "이 언어는 AI로 번역되어 어색한 표현이 있을 수 있어요. 오류를 발견하면 GitHub에서 풀 리퀘스트를 열어 주세요."
   fixTranslation: "번역 수정하기"
   languageBeta: "베타"
+  languageBrowser: "브라우저와 동일"
   aboutSection: "정보"
   appearance: "테마"
   appearanceHint: "라이트, 다크 또는 시스템 설정을 따라요."
@@ -376,6 +377,9 @@ guide:
   pageOf: "$1 / $2"
   onDomain: "$1 가이드"
   newGuide: "새 가이드"
+  expectedResult: "예상 결과"
+  expectedResultText: "예상 결과: $1"
+  expectedResultPlaceholder: "이 단계를 마치면 무엇이 보이나요?"
 
 sort:
   recentFirst: "최신순"

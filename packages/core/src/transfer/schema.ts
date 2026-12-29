@@ -217,6 +217,8 @@ function parseStep(value: unknown, index: number, stripInputValues: boolean): Bu
   if (source) step.descriptionSource = source;
   const blockType = oneOf(value.blockType, BLOCK_TYPES);
   if (blockType) step.blockType = blockType;
+  const expectedResult = str(value.expectedResult)?.trim();
+  if (expectedResult && !blockType) step.expectedResult = expectedResult;
   const variant = oneOf(value.calloutVariant, CALLOUT_VARIANTS);
   if (variant) step.calloutVariant = variant;
   const color = str(value.calloutColor);

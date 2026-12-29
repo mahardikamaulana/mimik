@@ -75,6 +75,14 @@ describe('exportGuideAsDOCX', () => {
     expect(xml).toContain('Click the button');
   });
 
+  it('writes the expected result, only where there is one', async () => {
+    const steps = [makeStep({ expectedResult: 'The form opens' }), makeStep({ id: 'step-2', index: 1 })];
+    const xml = await readDocumentXml(await exportGuideAsDOCX(makeGuide(), steps, new Map()));
+
+    expect(xml.match(/guide\.expectedResultText/g)).toHaveLength(1);
+    expect(xml).toContain('The form opens');
+  });
+
   it('handles guides with no steps', async () => {
     const blob = await exportGuideAsDOCX(makeGuide(), [], new Map());
     const xml = await readDocumentXml(blob);

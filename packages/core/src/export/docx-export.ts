@@ -24,6 +24,7 @@ import { type Branding, dataUrlToBytes, fitLogo, loadBranding } from '@/core/exp
 import { type ExportOptions, IMAGE_SCALE_FACTORS, loadExportOptions } from '@/core/export/options';
 import { blobToArrayBuffer, extractDomain, formatDate, stepContext } from '@/core/export/utils';
 import { actionSteps, calloutAccent, isBlock, stepNumbers, tint } from '@/core/guides/blocks';
+import { expectedResultLine } from '@/core/guides/expected-result-line';
 import type { Guide, Screenshot, Step } from '@/core/guides/types';
 import { logger } from '@/core/logger';
 import { resolveViewport } from '@/core/screenshot/geometry';
@@ -330,6 +331,16 @@ async function buildStepTable(
   if (screenshot) {
     const imageParagraph = await buildImageParagraph(screenshot, step.index, IMAGE_SCALE_FACTORS[opts.imageScale]);
     if (imageParagraph) textChildren.push(imageParagraph);
+  }
+
+  const expected = expectedResultLine(step);
+  if (expected) {
+    textChildren.push(
+      new Paragraph({
+        spacing: { before: 120 },
+        children: [new TextRun({ text: expected, color: INK, size: 20, font: DOCX_FONT_FAMILY })],
+      }),
+    );
   }
 
   return new Table({

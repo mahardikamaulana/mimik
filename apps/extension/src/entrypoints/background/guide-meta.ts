@@ -1,6 +1,8 @@
-import { i18n } from '#imports';
+import { writeExpectedResults } from '@/core/capture/ai/expected-results';
 import { finishGuide } from '@/core/capture/ai/finish-guide';
-import { getGuideDomain } from '@/core/guides/service';
+import { i18n } from '@/core/env';
+import { getGuideDomain, getStepsForGuide } from '@/core/guides/service';
+import { logger } from '@/core/logger';
 import { whenNarrationSettled } from './voice';
 
 const naming = new Map<string, Promise<void>>();
@@ -18,6 +20,9 @@ export function generateGuideMetaOnStop(
     .then(() => finishGuide(guideId, { fallbackTitle: domainTitle, settleNarration: whenNarrationSettled }))
     .finally(() => naming.delete(guideId));
   naming.set(guideId, named);
+  named
+    .then(async () => writeExpectedResults(await getStepsForGuide(guideId)))
+    .catch((err) => logger.error('Expected results were not written', err));
   return named;
 }
 

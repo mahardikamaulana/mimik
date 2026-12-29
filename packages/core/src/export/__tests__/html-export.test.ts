@@ -97,6 +97,16 @@ describe('exportGuideAsHTML screenshot embedding', () => {
   });
 });
 
+describe('exportGuideAsHTML expected result', () => {
+  it('shows it escaped, and adds nothing to a step without one', async () => {
+    const steps = [{ ...makeStep(0), expectedResult: 'Total <b>& tax</b>\nshown' }, makeStep(1)];
+    const html = await render(steps, new Map());
+
+    expect(html).toContain('guide.expectedResultText[Total &lt;b&gt;&amp; tax&lt;/b&gt;\nshown]');
+    expect(html.match(/data-expected-result/g)).toHaveLength(1);
+  });
+});
+
 describe('exportGuideAsHTML font', () => {
   it('carries its own Poppins and asks no one else for a font', async () => {
     const html = await render([makeStep(0)], new Map());

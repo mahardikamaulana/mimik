@@ -26,10 +26,16 @@ export function gifDelayMs(durationSec: number): number {
   return Math.max(GIF_MIN_DELAY_MS, Math.round(durationSec * 100) * 10);
 }
 
-function gifFrameCount(steps: Step[], screenshots: Map<string, Screenshot>, cover: boolean, spec: GifSpec): number {
+function gifFrameCount(
+  steps: Step[],
+  screenshots: Map<string, Screenshot>,
+  { cover, stepDescriptions }: GifOptions,
+  spec: GifSpec,
+): number {
   const frames = steps.filter((step) => isBlock(step) || screenshots.has(step.id));
   if (frames.length === 0) return 0;
-  return spannedFrames(stepSpans(silentTimeline(frames), frames.length, spec.fps), spec.fps) + (cover ? 2 : 0);
+  const timeline = silentTimeline(frames, stepDescriptions);
+  return spannedFrames(stepSpans(timeline, frames.length, spec.fps), spec.fps) + (cover ? 2 : 0);
 }
 
 function yieldToEventLoop(): Promise<void> {
@@ -61,7 +67,7 @@ export async function exportGuideAsGif(
   if (!ctx) throw new Error('Canvas 2D context unavailable');
   ctx.scale(spec.width / FRAME_WIDTH, spec.height / FRAME_HEIGHT);
 
-  const total = gifFrameCount(steps, screenshots, Boolean(options.cover), spec);
+  const total = gifFrameCount(steps, screenshots, options, spec);
   logger.info('[gif] encoding', { steps: frames.length, frames: total, ...spec });
 
   const gif = GIFEncoder();

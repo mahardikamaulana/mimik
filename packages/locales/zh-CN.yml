@@ -252,6 +252,7 @@ settings:
   machineTranslated: "此语言由 AI 翻译，部分措辞可能不够准确。发现错误？欢迎在 GitHub 上提交 pull request。"
   fixTranslation: "修正翻译"
   languageBeta: "测试版"
+  languageBrowser: "与浏览器相同"
   aboutSection: "关于"
   appearance: "外观"
   appearanceHint: "浅色、深色或跟随系统。"
@@ -376,6 +377,9 @@ guide:
   pageOf: "$1 / $2"
   onDomain: "$1 上的指南"
   newGuide: 新指南
+  expectedResult: 预期结果
+  expectedResultText: "预期结果：$1"
+  expectedResultPlaceholder: 完成此步骤后会看到什么？
 
 sort:
   recentFirst: 最近优先

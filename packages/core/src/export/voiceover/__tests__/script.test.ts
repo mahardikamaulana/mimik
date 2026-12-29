@@ -43,6 +43,11 @@ describe('voiceoverScript', () => {
     expect(voiceoverScript(guide, steps, false).some((s) => s.index === COVER_SEGMENT)).toBe(false);
   });
 
+  it('reads the expected result as its own sentence', () => {
+    const steps = [{ ...step('a', 'Click Save'), expectedResult: 'The form closes' }];
+    expect(voiceoverScript(guide, steps, false)[0]?.text).toBe('Click Save. guide.expectedResultText[The form closes]');
+  });
+
   it('indexes segments by frame position, skipping the steps with nothing to say', () => {
     expect(voiceoverScript(guide, steps, false)).toEqual([
       { index: 0, text: 'Click Save' },

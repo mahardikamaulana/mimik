@@ -1,6 +1,7 @@
 import { i18n } from '@/core/env';
 import { blobToBase64, extractDomain, formatDate } from '@/core/export/utils';
 import { actionSteps, isBlock, stepNumbers, variantLabel } from '@/core/guides/blocks';
+import { expectedResultLine } from '@/core/guides/expected-result-line';
 import { sanitizeGuideTitle } from '@/core/guides/title';
 import type { Guide, Screenshot, Step } from '@/core/guides/types';
 import { renderScreenshot } from '@/core/screenshot/render';
@@ -45,6 +46,9 @@ export async function exportGuideAsMarkdown(
       const altText = screenshot.edits?.alt || i18n.t('export.stepLabel', [num]);
       lines.push(`![${altText}](data:${rendered.type};base64,${b64})`, '');
     }
+
+    const expected = expectedResultLine(step);
+    if (expected) lines.push(expected, '');
   }
 
   return lines.join('\n');

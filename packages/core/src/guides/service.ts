@@ -26,6 +26,10 @@ export const insertBlock: GuideStore['insertBlock'] = (...args) => store.insertB
 export const updateCallout: GuideStore['updateCallout'] = (...args) => store.updateCallout(...args);
 export const updateStepDescription: GuideStore['updateStepDescription'] = (...args) =>
   store.updateStepDescription(...args);
+export const updateStepExpectedResult: GuideStore['updateStepExpectedResult'] = (...args) =>
+  store.updateStepExpectedResult(...args);
+export const applyAiExpectedResults: GuideStore['applyAiExpectedResults'] = (...args) =>
+  store.applyAiExpectedResults(...args);
 export const applyNarrationToSteps: GuideStore['applyNarrationToSteps'] = (...args) =>
   store.applyNarrationToSteps(...args);
 export const applyAiDescription: GuideStore['applyAiDescription'] = (...args) => store.applyAiDescription(...args);

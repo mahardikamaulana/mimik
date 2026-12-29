@@ -19,6 +19,7 @@ import {
   updateGuideTitle,
   updateScreenshotEdits,
   updateStepDescription,
+  updateStepExpectedResult,
 } from '@/core/guides/service';
 import type { Guide } from '@/core/guides/types';
 import type { McpImage } from '@/core/mcp/bridge';
@@ -165,6 +166,7 @@ export function createMcpTools(actions: McpActions): McpTools {
             type: step.blockType ?? 'step',
             action: step.blockType ? undefined : step.action,
             description: step.description,
+            expectedResult: step.expectedResult,
             url: step.url || undefined,
             hasScreenshot: step.blockType ? undefined : screenshots.has(step.id),
           })),
@@ -178,7 +180,8 @@ export function createMcpTools(actions: McpActions): McpTools {
       if (!screenshot) throw new Error('This step has no screenshot.');
       const rendered = await renderScreenshot(screenshot);
       const data = (await blobToDataUrl(rendered)).split(',')[1]!;
-      return { result: { stepId, description: step.description }, image: { data, mimeType: rendered.type } };
+      const { description, expectedResult } = step;
+      return { result: { stepId, description, expectedResult }, image: { data, mimeType: rendered.type } };
     },
 
     open_guide: async ({ guideId }) => {
@@ -206,15 +209,16 @@ export function createMcpTools(actions: McpActions): McpTools {
       return { result: { resumed: await actions.resumeRecording() } };
     },
 
-    capture_screen: async ({ description, marks = [] }) => {
+    capture_screen: async ({ description, expectedResult, marks = [] }) => {
       await waitUntilReady();
       if (getStateUpdate().state !== CaptureState.RECORDING) throw new Error('Mimik is not recording, or is paused.');
       const located = marks.length > 0 ? await locateMarks((await tabInFront()).id!, marks) : null;
       const stepId = await actions.capturePage();
       if (!stepId) throw new Error('Mimik could not confirm the capture. Check the guide before trying again.');
       if (description) await writeStepText(stepId, description);
+      if (expectedResult) await updateStepExpectedResult(stepId, expectedResult);
       if (located) await drawMarks(stepId, located);
-      return { result: { stepId, description, marks: located?.marks.length ?? 0 } };
+      return { result: { stepId, description, expectedResult, marks: located?.marks.length ?? 0 } };
     },
 
     stop_recording: async () => {
@@ -238,10 +242,15 @@ export function createMcpTools(actions: McpActions): McpTools {
       return { result: summary((await requireGuide(guideId)).guide) };
     },
 
-    update_step: async ({ guideId, stepId, description }) => {
-      await requireStep(guideId, stepId);
-      await writeStepText(stepId, description);
-      return { result: { stepId, description } };
+    update_step: async ({ guideId, stepId, description, expectedResult }) => {
+      const { step } = await requireStep(guideId, stepId);
+      if (description === undefined && expectedResult === undefined) {
+        throw new Error('Give description, expectedResult, or both.');
+      }
+      if (expectedResult && step.blockType) throw new Error('Headings and callouts have no expected result.');
+      if (description !== undefined) await writeStepText(stepId, description);
+      if (expectedResult !== undefined) await updateStepExpectedResult(stepId, expectedResult);
+      return { result: { stepId, description, expectedResult } };
     },
 
     add_block: async ({ guideId, type, text, beforeStepId }) => {

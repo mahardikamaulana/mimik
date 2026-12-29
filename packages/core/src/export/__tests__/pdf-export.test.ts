@@ -207,6 +207,19 @@ describe('exportGuideAsPDF', () => {
     expect(fonts).toContain('MimikSymbols');
   });
 
+  it('keeps a long expected result under its screenshot and above the footer', async () => {
+    const lines = Array.from({ length: 12 }, (_, i) => `result line ${i}`);
+    const steps = [makeStep(0), makeStep(1, { expectedResult: lines.join('\n') })];
+    await exportGuideAsPDF(guide, steps, shotsFor(steps), opts({ cover: false }));
+
+    const drawn = state.calls.filter((c) => c.m === 'text' && String(c.a[0]).includes('result line 0'));
+    expect(drawn).toHaveLength(1);
+    const top = drawn[0]!.a[2] as number;
+    const image = state.calls.filter((c) => c.m === 'addImage').at(-1)!.a as number[];
+    expect(top).toBeGreaterThan(image[3]! + image[5]!);
+    expect(top + (lines.length - 1) * 5).toBeLessThan(297 - 24);
+  });
+
   it('returns a blob', async () => {
     const steps = [makeStep(0)];
     await expect(exportGuideAsPDF(guide, steps, shotsFor(steps), opts())).resolves.toBeInstanceOf(Blob);

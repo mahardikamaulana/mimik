@@ -107,12 +107,16 @@ export async function generateGuideMeta(
   }
 }
 
+export function stepPlace(step: Step): string {
+  return step.url || [step.app?.name, step.window?.title].filter(Boolean).join(' — ');
+}
+
 export function guideMetaSteps(steps: Step[]): { description: string; place: string }[] {
   const described = actionSteps(steps)
     .filter((step) => step.description)
     .map((step) => ({
       description: step.description,
-      place: step.url || [step.app?.name, step.window?.title].filter(Boolean).join(' — '),
+      place: stepPlace(step),
     }));
   return described.length > 15 ? [...described.slice(0, 10), ...described.slice(-5)] : described;
 }

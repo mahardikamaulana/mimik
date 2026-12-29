@@ -252,6 +252,7 @@ settings:
   machineTranslated: "Этот язык переведён с помощью ИИ, поэтому некоторые фразы могут звучать неточно. Нашли ошибку? Откройте pull request на GitHub."
   fixTranslation: "Исправить перевод"
   languageBeta: "Бета"
+  languageBrowser: "Как в браузере"
   aboutSection: "О Mimik"
   appearance: "Оформление"
   appearanceHint: "Светлое, тёмное или как в системе."
@@ -376,6 +377,9 @@ guide:
   pageOf: $1 / $2
   onDomain: Гайд на $1
   newGuide: Новый гайд
+  expectedResult: Ожидаемый результат
+  expectedResultText: "Ожидаемый результат: $1"
+  expectedResultPlaceholder: "Что видно после этого шага?"
 
 sort:
   recentFirst: Сначала новые

@@ -17,6 +17,7 @@ import {
   stepContext,
 } from '@/core/export/utils';
 import { actionSteps, calloutAccent, isBlock, stepNumbers, tint, variantLabel } from '@/core/guides/blocks';
+import { expectedResultLine } from '@/core/guides/expected-result-line';
 import type { Guide, Screenshot, Step } from '@/core/guides/types';
 import { dominantRatio, resolveViewport } from '@/core/screenshot/geometry';
 import { renderScreenshot } from '@/core/screenshot/render';
@@ -99,6 +100,11 @@ export async function exportGuideAsHTML(
       imgHtml = `<div style="width:${imgWidthPct}%;aspect-ratio:${ratio};margin-top:6px;border:1px solid #CBD5E1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="data:${type};base64,${b64}" alt="${escapeHtml(altText)}" style="display:block;max-width:100%;max-height:100%;" /></div>`;
     }
 
+    const expected = expectedResultLine(step);
+    const expectedHtml = expected
+      ? `<p data-expected-result="true" style="margin-top:8px;font-size:15px;line-height:1.5;color:#1E1B4B;white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(expected)}</p>`
+      : '';
+
     const stepNumber = String(number).padStart(2, '0');
     const ctx = opts.stepUrls ? stepContext(step) : null;
     const urlHtml = !ctx
@@ -114,7 +120,7 @@ export async function exportGuideAsHTML(
           <p style="margin:0;font-size:17px;font-weight:700;line-height:1.45;color:#1E1B4B;overflow-wrap:anywhere;">${titleHtml(step)}${
             urlHtml ? `<span style="color:#6B7280;font-weight:400;"> &nbsp;·&nbsp; </span>${urlHtml}` : ''
           }</p>
-          ${imgHtml}
+          ${imgHtml}${expectedHtml}
         </div>
       </section>`);
   }

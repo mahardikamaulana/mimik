@@ -107,6 +107,30 @@ describe('MCP tools', () => {
     await expect(edit(guideId)).rejects.toThrow('trash');
   });
 
+  it('writes, reads back and clears an expected result without touching the text', async () => {
+    const stepId = `${guideId}-1`;
+    await createStep(step(stepId, 0));
+    const expected = async () => {
+      const { result } = await tools.get_guide({ guideId });
+      return (result as { steps: { description: string; expectedResult?: string }[] }).steps[0];
+    };
+    await tools.update_step({ guideId, stepId, expectedResult: 'The order is confirmed' });
+    expect(await expected()).toMatchObject({
+      description: `Step ${stepId}`,
+      expectedResult: 'The order is confirmed',
+    });
+    await tools.update_step({ guideId, stepId, expectedResult: '' });
+    expect((await expected())?.expectedResult).toBeUndefined();
+  });
+
+  it('refuses an empty step update and an expected result on a block', async () => {
+    await createStep(step(`${guideId}-1`, 0));
+    const { result } = await tools.add_block({ guideId, type: 'callout', text: 'Note' });
+    const { stepId } = result as { stepId: string };
+    await expect(tools.update_step({ guideId, stepId: `${guideId}-1` })).rejects.toThrow('Give description');
+    await expect(tools.update_step({ guideId, stepId, expectedResult: 'x' })).rejects.toThrow('no expected result');
+  });
+
   it('keeps its title when Mimik is still naming the guide', async () => {
     let finishNaming = () => {};
     const slow = new Promise<void>((resolve) => {

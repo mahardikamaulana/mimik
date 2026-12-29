@@ -8,6 +8,7 @@ import type { ExportOptions } from '@/core/export/options';
 import type { VoiceoverApiKeys } from '@/core/export/voiceover/config';
 import type { VoiceoverProviderKey } from '@/core/export/voiceover/providers';
 import type { GuideMeRepair, GuideMeSession } from '@/core/guideme/session';
+import type { Messages } from '@/core/i18n/translate';
 import type { McpStatus } from '@/core/mcp/bridge';
 import type { ScreenshotEdits } from '@/core/screenshot/types';
 
@@ -34,6 +35,7 @@ export interface Step {
   guideId: string;
   index: number;
   description: string;
+  expectedResult?: string;
   action: string;
   url: string;
   app?: { name: string; id?: string };
@@ -113,6 +115,7 @@ export interface Settings {
   guideMeRepair: GuideMeRepair | null;
   onboardingCompleted: boolean;
   appLanguage: string;
+  appMessages: Messages | null;
   recordKeys: boolean;
   recordTyping: boolean;
   recordingCard: boolean;

@@ -430,6 +430,22 @@ async function updateStepDescription(stepId: string, description: string, source
   await db.steps.update(stepId, source ? { description, descriptionSource: source } : { description });
 }
 
+async function updateStepExpectedResult(stepId: string, expectedResult: string): Promise<void> {
+  await db.steps.update(stepId, { expectedResult: expectedResult.trim() || undefined });
+  notifyGuidesChanged({ type: 'mutated' });
+}
+
+async function applyAiExpectedResults(results: readonly { stepId: string; expectedResult: string }[]): Promise<void> {
+  if (results.length === 0) return;
+  await db.transaction('rw', db.steps, async () => {
+    for (const { stepId, expectedResult } of results) {
+      const step = await db.steps.get(stepId);
+      if (step && !step.expectedResult) await db.steps.update(stepId, { expectedResult });
+    }
+  });
+  notifyGuidesChanged({ type: 'mutated' });
+}
+
 async function applyNarrationToSteps(
   updates: readonly NarrationUpdate[],
   sliceStartMs = Number.NEGATIVE_INFINITY,
@@ -972,6 +988,8 @@ export const dexieStore = {
   insertBlock,
   updateCallout,
   updateStepDescription,
+  updateStepExpectedResult,
+  applyAiExpectedResults,
   applyNarrationToSteps,
   applyAiDescription,
   markStepAiPending,

@@ -31,13 +31,14 @@ export function uniformTimeline(stepCount: number): VideoTimeline {
 const READING_CHARS_PER_SEC = 20;
 const READING_LEAD_SEC = 1.5;
 
-export function readingSeconds(step: Step): number {
-  if (step.blockType === undefined) return STEP_SECONDS;
-  return Math.max(STEP_SECONDS, READING_LEAD_SEC + step.description.trim().length / READING_CHARS_PER_SEC);
+export function readingSeconds(step: Step, captions = true): number {
+  if (step.blockType === undefined && !(captions && step.expectedResult)) return STEP_SECONDS;
+  const text = `${step.description} ${step.expectedResult ?? ''}`.trim();
+  return Math.max(STEP_SECONDS, READING_LEAD_SEC + text.length / READING_CHARS_PER_SEC);
 }
 
-export function silentTimeline(frames: Step[]): VideoTimeline {
-  return { coverSeconds: COVER_SECONDS, stepSeconds: frames.map(readingSeconds) };
+export function silentTimeline(frames: Step[], captions = true): VideoTimeline {
+  return { coverSeconds: COVER_SECONDS, stepSeconds: frames.map((step) => readingSeconds(step, captions)) };
 }
 
 export function narratedSeconds(clipSeconds: number): number {
